@@ -158,10 +158,10 @@ const projectPhases = [
     phase: "Phase VI",
     name: "Documentation",
     months: "Months 9–12",
-    status: "In Progress",
+    status: "Completed",
     activities: [
       { name: "Interim Report and Mid-term Evaluation", start: 11, end: 12, status: "Completed" },
-      { name: "Final Report Compilation & Final Presentation", start: 11, end: 12, status: "In Progress" }
+      { name: "Final Report Compilation & Final Presentation", start: 11, end: 12, status: "Completed" }
     ]
   }
 ];
