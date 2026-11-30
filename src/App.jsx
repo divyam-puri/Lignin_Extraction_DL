@@ -48,10 +48,11 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
+                {/* Guests can view this page; running a prediction asks them to sign in */}
+                <Route path="/predict" element={<Predict />} />
 
                 {/* Signed-in users only; guests are redirected to /login */}
                 <Route element={<RequireAuth />}>
-                  <Route path="/predict" element={<Predict />} />
                   <Route path="/history" element={<History />} />
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/reports" element={<Reports />} />
