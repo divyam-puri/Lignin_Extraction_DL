@@ -129,34 +129,13 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 async def get_optional_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)) -> Optional[dict]:
     """
-    Dependency: Optional user extractor. Returns user dict from MongoDB if token is valid, else None.
+    Dependency: Returns None for guests (no token).
+    A token that is sent but invalid, expired or revoked still gets a 401, so a signed-in
+    user whose session ended is told to log in again instead of silently becoming a guest.
     """
     if credentials is None:
         return None
-    try:
-        token = credentials.credentials
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        user_id = payload.get("sub")
-        if not user_id:
-            return None
-
-        db = get_db()
-        try:
-            query = {"$or": [{"_id": ObjectId(user_id)}]} if ObjectId.is_valid(user_id) else {"_id": user_id}
-        except Exception:
-            query = {"_id": user_id}
-
-        user_doc = await db.users.find_one(query)
-        if user_doc and not is_token_revoked(payload, user_doc):
-            return {
-                "id": str(user_doc["_id"]),
-                "name": user_doc["name"],
-                "email": user_doc["email"],
-                "created_at": user_doc["created_at"],
-            }
-        return None
-    except Exception:
-        return None
+    return await get_current_user(credentials)
 
 
 

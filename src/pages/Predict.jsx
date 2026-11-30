@@ -435,11 +435,6 @@ export default function Predict() {
   };
 
   const handlePredict = async () => {
-    // Guests can explore the page, but predictions need an account
-    if (!isAuthenticated) {
-      openAuthModal('/predict');
-      return;
-    }
     if (!compareAllMode && !selectedModel) {
       setError('Please select a prediction model above before running prediction.');
       return;
@@ -515,7 +510,7 @@ export default function Predict() {
         toast.update(
           runToast,
           'success',
-          `${normalized.ligninYield}% yield at ${normalized.recommendedTime} min · ${normalized.performance}${normalized.id ? ' · Saved to History' : ''}`,
+          `${normalized.ligninYield}% yield at ${normalized.recommendedTime} min · ${normalized.performance}${normalized.id ? ' · Saved to History' : ' · Not saved (sign in to keep it)'}`,
           undefined,
           'Prediction complete',
         );
@@ -733,9 +728,9 @@ export default function Predict() {
               <Zap size={18} color="#2D6A4F" />
             </div>
             <div>
-              <h4 className="login-req-title">Sign in to run predictions</h4>
+              <h4 className="login-req-title">Guest mode: predictions are not saved</h4>
               <p className="login-req-desc">
-                You can explore the models and parameters. Sign in to run predictions, save them to your history, export PDF/CSV reports and compare runs.
+                You can run predictions and view the results. Sign in to save them to your history, generate reports, export PDF/CSV and compare runs.
               </p>
             </div>
           </div>
@@ -1081,8 +1076,6 @@ export default function Predict() {
                     ? compareAllMode
                       ? 'Running Simultaneous 4-Model Benchmark...'
                       : `Running ${activeModel?.name || 'Model'} Inference...`
-                    : !isAuthenticated
-                    ? 'Sign In to Run Prediction'
                     : compareAllMode
                     ? 'Run Simultaneous Benchmark (Compare All 4 Models)'
                     : activeModel

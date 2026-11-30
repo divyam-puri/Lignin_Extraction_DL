@@ -24,7 +24,7 @@ class PredictionRequest(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    id: str
+    id: Optional[str] = None  # None for guest predictions (not saved)
     plant: str
     chemical: str
     temperature: float

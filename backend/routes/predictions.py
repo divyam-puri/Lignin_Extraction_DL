@@ -1,14 +1,15 @@
 """
 Prediction routes: run a prediction, get a single prediction.
-All data stored directly in MongoDB Atlas.
+Signed-in users' predictions are saved to MongoDB; guest predictions are returned but never stored.
 """
 from datetime import datetime, timezone
+from typing import Optional
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
 
 from models.prediction import PredictionRequest, PredictionResponse, MultiModelPredictionResponse
 from services.prediction_service import predict_lignin
-from utils.security import get_current_user
+from utils.security import get_current_user, get_optional_current_user
 from database import get_db
 
 router = APIRouter(prefix="/api", tags=["Predictions"])
@@ -17,9 +18,9 @@ router = APIRouter(prefix="/api", tags=["Predictions"])
 @router.post("/predict", response_model=PredictionResponse, status_code=201)
 async def run_prediction(
     request: PredictionRequest,
-    current_user: dict = Depends(get_current_user),
+    current_user: Optional[dict] = Depends(get_optional_current_user),
 ):
-    """Run a real ML model prediction and save it to the signed-in user's history."""
+    """Run an ML model prediction. Saved to history only for signed-in users."""
     result = predict_lignin(
         plant=request.plant,
         chemical=request.chemical,
@@ -37,9 +38,11 @@ async def run_prediction(
     )
 
     now = datetime.now(timezone.utc).isoformat()
-    uid = current_user["id"]
+    # Guests get the result, but nothing is stored (no history, no reports)
+    if current_user is None:
+        return PredictionResponse(id=None, **result, user_id=None, created_at=now)
 
-    # Always persist prediction document in MongoDB
+    uid = current_user["id"]
     db = get_db()
     prediction_doc = {
         **result,
@@ -75,16 +78,15 @@ async def run_prediction(
 @router.post("/predict-all", response_model=MultiModelPredictionResponse, status_code=201)
 async def run_all_predictions(
     request: PredictionRequest,
-    current_user: dict = Depends(get_current_user),
+    current_user: Optional[dict] = Depends(get_optional_current_user),
 ):
     """
     Run all 4 deep learning models (NODE, NODE Augmented, DNN, TabNet) simultaneously
-    for the exact same experimental condition and persist records.
+    for the exact same experimental condition. Saved to history only for signed-in users.
     """
     model_keys = ["node_augmented", "node", "dnn", "tabnet"]
     now = datetime.now(timezone.utc).isoformat()
-    uid = current_user["id"]
-    db = get_db()
+    uid = current_user["id"] if current_user else None
 
     docs_to_insert = []
     responses = []
@@ -127,9 +129,14 @@ async def run_all_predictions(
         }
         docs_to_insert.append(prediction_doc)
 
-    insert_result = await db.predictions.insert_many(docs_to_insert)
-    for doc, inserted_id in zip(docs_to_insert, insert_result.inserted_ids):
-        pred_id = str(inserted_id)
+    if current_user is None:
+        # Guests get the results, but nothing is stored
+        inserted_ids = [None] * len(docs_to_insert)
+    else:
+        insert_result = await get_db().predictions.insert_many(docs_to_insert)
+        inserted_ids = [str(i) for i in insert_result.inserted_ids]
+
+    for doc, pred_id in zip(docs_to_insert, inserted_ids):
         filtered_doc = {k: v for k, v in doc.items() if k != "_id" and k != "input_parameters"}
         filtered_doc["id"] = pred_id
         responses.append(PredictionResponse(**filtered_doc))
