@@ -99,7 +99,7 @@ const techStack = [
 const projectPhases = [
   {
     phase: "Phase I",
-    months: "Months 1\u20133",
+    months: "Months 0\u20132",
     name: "Identification & Formulation",
     status: "Completed",
     activities: [
@@ -109,7 +109,7 @@ const projectPhases = [
   },
   {
     phase: "Phase II",
-    months: "Months 4\u20136",
+    months: "Months 0\u20135",
     name: "Data Engineering",
     status: "Completed",
     activities: [
@@ -119,7 +119,7 @@ const projectPhases = [
   },
   {
     phase: "Phase III",
-    months: "Months 7\u201310",
+    months: "Months 5\u20137",
     name: "Deep Learning Development",
     status: "Completed",
     activities: [
@@ -129,7 +129,7 @@ const projectPhases = [
   },
   {
     phase: "Phase IV",
-    months: "Months 10\u201311",
+    months: "Months 7\u20139",
     name: "XAI & Refinement",
     status: "Completed",
     activities: [
@@ -139,7 +139,7 @@ const projectPhases = [
   },
   {
     phase: "Phase V",
-    months: "Months 11\u201312",
+    months: "Months 8\u201311",
     name: "Evaluation",
     status: "Completed",
     activities: [
@@ -149,7 +149,7 @@ const projectPhases = [
   },
   {
     phase: "Phase VI",
-    months: "Months 9\u201312",
+    months: "Months 11\u201312",
     name: "Documentation",
     status: "Completed",
     activities: [

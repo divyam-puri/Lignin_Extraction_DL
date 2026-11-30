@@ -7,7 +7,7 @@ timeline_array = '''const projectPhases = [
   {
     phase: "Phase I",
     name: "Identification & Formulation",
-    months: "Months 1–3",
+    months: "Months 0–2",
     status: "Completed",
     activities: [
       { name: "Literature Survey & Requirement Gathering", start: 0, end: 2 },
