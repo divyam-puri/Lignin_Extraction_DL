@@ -30,11 +30,14 @@ async def generate_report(request: ReportCreate, current_user: dict = Depends(ge
     db = get_db()
     pred_count = len(request.prediction_ids)
     
-    # Verify predictions exist
+    # Only include predictions that belong to the current user
     found_docs = []
     for pid in request.prediction_ids:
         try:
-            query = {"_id": ObjectId(pid)} if ObjectId.is_valid(pid) else {"_id": pid}
+            query = {
+                "_id": ObjectId(pid) if ObjectId.is_valid(pid) else pid,
+                "user_id": current_user["id"],
+            }
             doc = await db.predictions.find_one(query)
             if doc:
                 found_docs.append(doc)
@@ -65,7 +68,7 @@ async def generate_report(request: ReportCreate, current_user: dict = Depends(ge
         title=request.title,
         format="PDF",
         size=size_str,
-        prediction_ids=request.prediction_ids,
+        prediction_ids=valid_pids,
         user_id=current_user["id"],
         created_at=now,
     )
@@ -87,7 +90,10 @@ async def get_report_details(report_id: str, current_user: dict = Depends(get_cu
     predictions = []
     for pid in report.get("prediction_ids", []):
         try:
-            pquery = {"_id": ObjectId(pid)} if ObjectId.is_valid(pid) else {"_id": pid}
+            pquery = {
+                "_id": ObjectId(pid) if ObjectId.is_valid(pid) else pid,
+                "user_id": current_user["id"],
+            }
             pdoc = await db.predictions.find_one(pquery)
             if pdoc:
                 pdoc["id"] = str(pdoc.pop("_id"))

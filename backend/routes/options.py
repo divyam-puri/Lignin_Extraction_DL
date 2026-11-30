@@ -1,7 +1,8 @@
 import os
 import logging
 import asyncio
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from utils.security import get_current_user
 
 router = APIRouter(prefix="/api", tags=["Options"])
 logger = logging.getLogger(__name__)
@@ -207,7 +208,7 @@ def _fetch_options_sync() -> dict:
 
 
 @router.get("/options")
-async def get_options():
+async def get_options(current_user: dict = Depends(get_current_user)):
     """Return all dropdown options with built-in instant catalog guarantee."""
     return await asyncio.to_thread(_fetch_options_sync)
 

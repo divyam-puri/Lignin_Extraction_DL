@@ -88,6 +88,8 @@ async function apiFetch(endpoint, options = {}) {
     // If explicitly 401 on protected endpoint, clear stale token
     if (res.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/signup')) {
       removeToken();
+      // Let AuthContext sign the user out so protected pages redirect to /login
+      window.dispatchEvent(new Event('auth:expired'));
     }
 
     throw error;

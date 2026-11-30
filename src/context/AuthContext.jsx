@@ -49,6 +49,13 @@ export function AuthProvider({ children }) {
     initAuth();
   }, []);
 
+  // The API layer fires this when the server rejects the token (expired or revoked)
+  useEffect(() => {
+    const handleExpired = () => setUser(null);
+    window.addEventListener('auth:expired', handleExpired);
+    return () => window.removeEventListener('auth:expired', handleExpired);
+  }, []);
+
 
   const login = useCallback(async (email, password) => {
     const data = await serviceLogin(email, password);

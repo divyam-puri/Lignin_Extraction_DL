@@ -3,13 +3,12 @@ Prediction routes: run a prediction, get a single prediction.
 All data stored directly in MongoDB Atlas.
 """
 from datetime import datetime, timezone
-from typing import Optional
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException
 
 from models.prediction import PredictionRequest, PredictionResponse, MultiModelPredictionResponse
 from services.prediction_service import predict_lignin
-from utils.security import get_current_user, get_optional_current_user
+from utils.security import get_current_user
 from database import get_db
 
 router = APIRouter(prefix="/api", tags=["Predictions"])
@@ -18,9 +17,9 @@ router = APIRouter(prefix="/api", tags=["Predictions"])
 @router.post("/predict", response_model=PredictionResponse, status_code=201)
 async def run_prediction(
     request: PredictionRequest,
-    current_user: Optional[dict] = Depends(get_optional_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
-    """Run a real ML model prediction and save directly to MongoDB."""
+    """Run a real ML model prediction and save it to the signed-in user's history."""
     result = predict_lignin(
         plant=request.plant,
         chemical=request.chemical,
@@ -38,7 +37,7 @@ async def run_prediction(
     )
 
     now = datetime.now(timezone.utc).isoformat()
-    uid = current_user["id"] if current_user else None
+    uid = current_user["id"]
 
     # Always persist prediction document in MongoDB
     db = get_db()
@@ -76,7 +75,7 @@ async def run_prediction(
 @router.post("/predict-all", response_model=MultiModelPredictionResponse, status_code=201)
 async def run_all_predictions(
     request: PredictionRequest,
-    current_user: Optional[dict] = Depends(get_optional_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """
     Run all 4 deep learning models (NODE, NODE Augmented, DNN, TabNet) simultaneously
@@ -84,7 +83,7 @@ async def run_all_predictions(
     """
     model_keys = ["node_augmented", "node", "dnn", "tabnet"]
     now = datetime.now(timezone.utc).isoformat()
-    uid = current_user["id"] if current_user else None
+    uid = current_user["id"]
     db = get_db()
 
     docs_to_insert = []
@@ -149,9 +148,12 @@ async def run_all_predictions(
 
 @router.get("/predictions/{prediction_id}", response_model=PredictionResponse)
 async def get_prediction(prediction_id: str, current_user: dict = Depends(get_current_user)):
-    """Get a single prediction by ID from MongoDB."""
+    """Get one of the current user's predictions by ID."""
     db = get_db()
-    query = {"_id": ObjectId(prediction_id)} if ObjectId.is_valid(prediction_id) else {"_id": prediction_id}
+    query = {
+        "_id": ObjectId(prediction_id) if ObjectId.is_valid(prediction_id) else prediction_id,
+        "user_id": current_user["id"],
+    }
     doc = await db.predictions.find_one(query)
     
     if not doc:

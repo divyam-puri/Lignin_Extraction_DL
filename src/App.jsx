@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { PreferencesProvider } from './context/PreferencesContext';
 import { NotifyProvider } from './context/NotifyContext';
 import Layout from './components/Layout/Layout';
+import RequireAuth from './components/Auth/RequireAuth';
 
 const Home = lazy(() => import('./pages/Home'));
 const Predict = lazy(() => import('./pages/Predict'));
@@ -46,12 +47,16 @@ export default function App() {
               {/* Main pages with Layout */}
               <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />
-                <Route path="/predict" element={<Predict />} />
-                <Route path="/history" element={<History />} />
-                <Route path="/compare" element={<Compare />} />
-                <Route path="/reports" element={<Reports />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/profile" element={<Profile />} />
+
+                {/* Signed-in users only; guests are redirected to /login */}
+                <Route element={<RequireAuth />}>
+                  <Route path="/predict" element={<Predict />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/compare" element={<Compare />} />
+                  <Route path="/reports" element={<Reports />} />
+                  <Route path="/profile" element={<Profile />} />
+                </Route>
               </Route>
             </Routes>
           </Suspense>
