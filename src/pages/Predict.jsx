@@ -20,9 +20,11 @@ import {
   Network,
   GitBranch,
   Atom,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
+import { useNotify } from '../context/NotifyContext';
 import { apiPredict, apiPredictAll, apiGetOptions, apiGenerateReport } from '../services/api';
 import { exportToCSV, exportToPrintablePDF } from '../utils/exportUtils';
 import { convertTempToCelsius, convertTempFromCelsius } from '../utils/tempConverter';
@@ -73,6 +75,8 @@ export const MODEL_OPTIONS = [
 
 
 import { motion, AnimatePresence } from 'framer-motion';
+import { NumberField, TimeRangeField } from '../components/Predict/ParamControls';
+import { parseTimeRange } from '../utils/timeRange';
 // --- Architecture Pipeline Component ---
 const ArchitecturePipeline = ({ formData, selectedModel, compareAllMode, isLoading, result, multiResults }) => {
   const hasResult = !!(result || multiResults);
@@ -274,38 +278,8 @@ const INITIAL_OPTIONS = {
   hbd_hba_ratio_range: { min: 0.5, max: 10.0 },
 };
 
-export default function Predict() {
-  const { isAuthenticated, openAuthModal } = useAuth();
-  const {
-    preferences,
-    tempUnit,
-    tempSymbol,
-    convertTempFromC,
-    convertTempToC,
-    formatTemp,
-    getTempRange,
-  } = usePreferences();
-  const navigate = useNavigate();
-  const [selectedModel, setSelectedModel] = useState(() => {
-    try {
-      const prefs = JSON.parse(localStorage.getItem('user_research_prefs') || '{}');
-      return prefs.defaultModel || 'node_augmented';
-    } catch {
-      return 'node_augmented';
-    }
-  });
-  const [compareAllMode, setCompareAllMode] = useState(false);
-  const resultsRef = useRef(null);
-  const prevTempUnitRef = useRef(tempUnit);
-
-  // Options loaded from research database (with instant defaults)
-  const [options, setOptions] = useState(INITIAL_OPTIONS);
-  const [optionsLoading, setOptionsLoading] = useState(false);
-  const [reportSaved, setReportSaved] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
-
-  // 10 Experimental Parameters State
-  const [formData, setFormData] = useState({
+function getDefaultFormData(tempUnit) {
+  return {
     // Biomass Parameters (5 fields)
     feedMaterial: 'bamboo',
     cellulosePercent: 44.3,
@@ -322,7 +296,41 @@ export default function Predict() {
     temperature: convertTempFromCelsius(100, tempUnit),
     liquidSolidRatio: 18,
     timeRange: '10 – 160',
-  });
+  };
+}
+
+function compoundLabel(c) {
+  if (!c.name || c.name === c.abbreviation) return c.abbreviation;
+  return c.abbreviation ? `${c.abbreviation} — ${c.name}` : c.name;
+}
+
+export default function Predict() {
+  const { isAuthenticated, openAuthModal } = useAuth();
+  const {
+    preferences,
+    tempUnit,
+    tempSymbol,
+    convertTempFromC,
+    convertTempToC,
+    formatTemp,
+    getTempRange,
+  } = usePreferences();
+  const { toast } = useNotify();
+  const navigate = useNavigate();
+  // Start with the signed-in user's preferred model; NODE for new users and guests
+  const [selectedModel, setSelectedModel] = useState(() => preferences?.defaultModel || 'node');
+  const [compareAllMode, setCompareAllMode] = useState(false);
+  const resultsRef = useRef(null);
+  const prevTempUnitRef = useRef(tempUnit);
+
+  // Options loaded from research database (with instant defaults)
+  const [options, setOptions] = useState(INITIAL_OPTIONS);
+  const [optionsLoading, setOptionsLoading] = useState(false);
+  const [reportSaved, setReportSaved] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
+
+  // 10 Experimental Parameters State
+  const [formData, setFormData] = useState(() => getDefaultFormData(tempUnit));
 
   // Sync temperature input value when tempUnit changes in preferences
   useEffect(() => {
@@ -342,6 +350,7 @@ export default function Predict() {
   const [ensembleData, setEnsembleData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [runDurationMs, setRunDurationMs] = useState(null);
 
   // Load options from backend on mount
   useEffect(() => {
@@ -367,6 +376,46 @@ export default function Predict() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Setter for the custom parameter controls (they pass the value directly)
+  const setField = (name) => (value) => {
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError('');
+  };
+
+  const handleResetParameters = () => {
+    setFormData(getDefaultFormData(tempUnit));
+    setError('');
+    toast.info('Parameters reset to default values.');
+  };
+
+  const selectedMaterial = (options?.feed_materials || []).find((m) => m.key === formData.feedMaterial);
+  const compositionEdited = !!selectedMaterial && (
+    Number(formData.cellulosePercent) !== Number(selectedMaterial.cellulose_percent) ||
+    Number(formData.hemicellulosePercent) !== Number(selectedMaterial.hemicellulose_percent) ||
+    Number(formData.ligninPercent) !== Number(selectedMaterial.lignin_percent) ||
+    Number(formData.sizeMm) !== Number(selectedMaterial.size_mm)
+  );
+  const compositionTotal = ['cellulosePercent', 'hemicellulosePercent', 'ligninPercent']
+    .reduce((sum, k) => sum + (Number(formData[k]) || 0), 0);
+
+  const restoreStandardComposition = () => {
+    if (!selectedMaterial) return;
+    setFormData((prev) => ({
+      ...prev,
+      cellulosePercent: selectedMaterial.cellulose_percent,
+      hemicellulosePercent: selectedMaterial.hemicellulose_percent,
+      ligninPercent: selectedMaterial.lignin_percent,
+      sizeMm: selectedMaterial.size_mm,
+    }));
+    toast.info(`Standard composition for ${selectedMaterial.name} restored.`);
+  };
+
+  const tempRange = getTempRange(options?.temperature_range?.min ?? 60, options?.temperature_range?.max ?? 200);
+  const tempPresets = (options?.temperature_range?.values || [60, 80, 100, 120, 140, 160, 180, 200])
+    .map((c) => Number(convertTempFromCelsius(c, tempUnit)));
+  const ratioRange = options?.hbd_hba_ratio_range || { min: 0.5, max: 10 };
+  const lsrRange = options?.liquid_solid_ratio_range || { min: 5, max: 30 };
+
   // Auto-fill standard composition when feed material changes
   const handleFeedMaterialChange = (e) => {
     const selectedKey = e.target.value;
@@ -391,10 +440,20 @@ export default function Predict() {
       return;
     }
 
+    const [tStart, tEnd] = parseTimeRange(formData.timeRange);
+    if (tStart === '' || tEnd === '' || Number(tStart) >= Number(tEnd)) {
+      setError('Please enter a valid reaction time range ("From" must be smaller than "To").');
+      return;
+    }
+
     setIsLoading(true);
     setResult(null);
     setMultiResults(null);
     setError('');
+    setRunDurationMs(null);
+    const runStartedAt = performance.now();
+    const runLabel = compareAllMode ? 'all 4 models' : (activeModel?.name || 'the selected model');
+    const runToast = toast.loading(`Running prediction with ${runLabel}…`);
 
     // Smooth scroll down to results section
     setTimeout(() => {
@@ -432,11 +491,29 @@ export default function Predict() {
           bestModel: data.best_model,
           modelsEvaluated: data.models_evaluated,
         });
+        const best = normalizedList.reduce((a, b) => (b.ligninYield > a.ligninYield ? b : a), normalizedList[0]);
+        toast.update(
+          runToast,
+          'success',
+          best
+            ? `${normalizedList.length} models finished. Best: ${best.ligninYield}% yield at ${best.recommendedTime} min.`
+            : 'All models finished.',
+          undefined,
+          'Prediction complete',
+        );
       } else {
         // Run single selected model
         const singlePayload = { ...payload, model: selectedModel };
         const data = await apiPredict(singlePayload);
-        setResult(normalizeResult(data));
+        const normalized = normalizeResult(data);
+        setResult(normalized);
+        toast.update(
+          runToast,
+          'success',
+          `${normalized.ligninYield}% yield at ${normalized.recommendedTime} min · ${normalized.performance}${normalized.id ? ' · Saved to History' : ''}`,
+          undefined,
+          'Prediction complete',
+        );
       }
 
       setTimeout(() => {
@@ -444,7 +521,9 @@ export default function Predict() {
       }, 150);
     } catch (err) {
       setError(err.message || 'Prediction execution failed.');
+      toast.update(runToast, 'error', err.message || 'Prediction execution failed.', undefined, 'Prediction failed');
     } finally {
+      setRunDurationMs(performance.now() - runStartedAt);
       setIsLoading(false);
     }
   };
@@ -469,16 +548,26 @@ export default function Predict() {
         liquid_solid_ratio: formData.liquidSolidRatio,
       }));
       const filename = `lignin_multimodel_benchmark_${formData.feedMaterial}.csv`;
-      exportToCSV(enrichedMulti, filename);
+      toast.task(() => exportToCSV(enrichedMulti, filename), {
+        loading: 'Preparing CSV for all 4 models…',
+        success: (name) => `CSV downloaded: ${name}`,
+        error: 'Could not create the CSV file.',
+      });
     } else if (result) {
       const filename = `lignin_prediction_${formData.feedMaterial}_${result.recommendedTime}min.csv`;
-      exportToCSV({
+      toast.task(() => exportToCSV({
         ...result,
         plant: formData.feedMaterial,
         chemical: `${formData.hba} + ${formData.hbd}`,
         temperature: tempInCelsius,
         time_range: formData.timeRange,
-      }, filename);
+      }, filename), {
+        loading: 'Preparing CSV…',
+        success: (name) => `CSV downloaded: ${name}`,
+        error: 'Could not create the CSV file.',
+      });
+    } else {
+      toast.info('Run a prediction first, then export it.');
     }
   };
 
@@ -501,21 +590,27 @@ export default function Predict() {
         hbd_hba_ratio: formData.hbdHbaRatio,
         liquid_solid_ratio: formData.liquidSolidRatio,
       }));
-      exportToPrintablePDF(enrichedMulti, 'Simultaneous 4-Model Benchmark');
+      const pdf = await toast.task(() => exportToPrintablePDF(enrichedMulti, 'Simultaneous 4-Model Benchmark'), {
+        loading: 'Generating 4-model PDF report with charts…',
+        success: (name) => `PDF downloaded: ${name}`,
+        error: 'Could not generate the PDF report.',
+      });
 
-      if (isAuthenticated) {
+      if (pdf && isAuthenticated) {
         const ids = multiResults.map((p) => p.id).filter(Boolean);
         if (ids.length > 0) {
           try {
             await apiGenerateReport(`Multi-Model Benchmark — ${formData.feedMaterial}`, ids);
             setReportSaved(true);
+            toast.success('A copy was also saved to your Reports page.');
           } catch (e) {
             console.warn('Auto-save multi-model report notice:', e);
+            toast.warning('PDF downloaded, but it could not be saved to your Reports page.');
           }
         }
       }
     } else if (result) {
-      exportToPrintablePDF({
+      const pdf = await toast.task(() => exportToPrintablePDF({
         ...result,
         plant: formData.feedMaterial,
         chemical: `${formData.hba} + ${formData.hbd}`,
@@ -524,16 +619,24 @@ export default function Predict() {
         size_mm: formData.sizeMm,
         hbd_hba_ratio: formData.hbdHbaRatio,
         liquid_solid_ratio: formData.liquidSolidRatio,
-      }, activeModel?.name);
+      }, activeModel?.name), {
+        loading: 'Generating PDF report with charts…',
+        success: (name) => `PDF downloaded: ${name}`,
+        error: 'Could not generate the PDF report.',
+      });
 
-      if (isAuthenticated && result.id) {
+      if (pdf && isAuthenticated && result.id) {
         try {
           await apiGenerateReport(`${activeModel?.name} Report — ${formData.feedMaterial}`, [result.id]);
           setReportSaved(true);
+          toast.success('A copy was also saved to your Reports page.');
         } catch (e) {
           console.warn('Report auto-save notice:', e);
+          toast.warning('PDF downloaded, but it could not be saved to your Reports page.');
         }
       }
+    } else {
+      toast.info('Run a prediction first, then export it.');
     }
   };
 
@@ -545,29 +648,35 @@ export default function Predict() {
 
     const tempInCelsius = convertTempToC(formData.temperature);
 
+    const markSaved = () => {
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    };
+
     if (multiResults && multiResults.length > 0) {
       const ids = multiResults.map((p) => p.id).filter(Boolean);
       if (ids.length > 0) {
-        try {
-          await apiGenerateReport(`4-Model Benchmark — ${formData.feedMaterial} (${formatTemp(tempInCelsius)})`, ids);
-          setSavedSuccess(true);
-          setTimeout(() => setSavedSuccess(false), 3000);
-        } catch (err) {
-          alert(err.message || 'Failed to save to database');
-        }
+        const title = `4-Model Benchmark — ${formData.feedMaterial} (${formatTemp(tempInCelsius)})`;
+        const saved = await toast.task(() => apiGenerateReport(title, ids), {
+          loading: 'Saving benchmark to Reports…',
+          success: `Saved to Reports as "${title}".`,
+          error: 'Failed to save to Reports.',
+        });
+        if (saved) markSaved();
+      } else {
+        toast.warning('These predictions were not stored on the server, so they cannot be saved as a report.');
       }
     } else if (result) {
       if (result.id) {
-        try {
-          await apiGenerateReport(`${activeModel?.name} Report — ${formData.feedMaterial} (${result.recommendedTime} min)`, [result.id]);
-          setSavedSuccess(true);
-          setTimeout(() => setSavedSuccess(false), 3000);
-        } catch (err) {
-          alert(err.message || 'Failed to save to database');
-        }
+        const title = `${activeModel?.name} Report — ${formData.feedMaterial} (${result.recommendedTime} min)`;
+        const saved = await toast.task(() => apiGenerateReport(title, [result.id]), {
+          loading: 'Saving prediction to Reports…',
+          success: `Saved to Reports as "${title}".`,
+          error: 'Failed to save to Reports.',
+        });
+        if (saved) markSaved();
       } else {
-        setSavedSuccess(true);
-        setTimeout(() => setSavedSuccess(false), 3000);
+        toast.warning('This prediction was not stored on the server, so it cannot be saved as a report.');
       }
     }
   };
@@ -587,19 +696,21 @@ export default function Predict() {
           }
         });
         localStorage.setItem('lignin_comparison_ids', JSON.stringify(existing));
-        alert('All 4 Model Predictions added to Comparison Studio!');
+        toast.success('All 4 model predictions added to Comparison Studio.');
         navigate('/compare');
       } else if (result && result.id) {
         if (!existing.includes(result.id)) {
           existing.push(result.id);
           localStorage.setItem('lignin_comparison_ids', JSON.stringify(existing));
         }
-        alert('Prediction added to Comparison! You can now compare it with other runs.');
+        toast.success('Prediction added to Comparison. You can now compare it with other runs.');
         navigate('/compare');
       } else {
+        toast.info('This prediction was not stored on the server, so it could not be added. Opening Comparison Studio.');
         navigate('/compare');
       }
     } catch {
+      toast.error('Could not add to Comparison. Opening Comparison Studio.');
       navigate('/compare');
     }
   };
@@ -619,7 +730,7 @@ export default function Predict() {
             <div>
               <h4 className="login-req-title">Guest Evaluation Mode Active</h4>
               <p className="login-req-desc">
-                You can test neural predictions and explore charts. Sign in to export PDF/CSV dossiers, save reports, compare runs, and view history.
+                You can test neural predictions and explore charts. Sign in to export PDF/CSV reports, save reports, compare runs, and view history.
               </p>
             </div>
           </div>
@@ -746,6 +857,9 @@ export default function Predict() {
       <div className="parameters-container">
         <div className="panel-header">
           <h2 className="panel-heading">2. Experimental Parameters</h2>
+          <button type="button" className="params-reset-btn" onClick={handleResetParameters} disabled={isLoading}>
+            <RotateCcw size={14} /> Reset to defaults
+          </button>
         </div>
 
         {optionsLoading ? (
@@ -777,56 +891,78 @@ export default function Predict() {
                       </option>
                     ))}
                   </select>
+                  <div className={`params-note ${compositionEdited ? 'edited' : ''}`}>
+                    {compositionEdited ? (
+                      <>
+                        <span>Custom composition</span>
+                        <button type="button" className="params-link-btn" onClick={restoreStandardComposition}>
+                          Restore standard values
+                        </button>
+                      </>
+                    ) : (
+                      <span>Standard composition for {selectedMaterial?.name || 'this feedstock'} loaded</span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="composition-grid-2x2">
-                  <div className="form-group">
-                    <label htmlFor="cellulose-input">Cellulose (%)</label>
-                    <input
-                      id="cellulose-input"
-                      type="number"
-                      step="0.1"
-                      name="cellulosePercent"
-                      value={formData.cellulosePercent}
-                      onChange={handleChange}
-                    />
-                  </div>
+                  <NumberField
+                    id="cellulose-input"
+                    label="Cellulose"
+                    unit="%"
+                    value={formData.cellulosePercent}
+                    onChange={setField('cellulosePercent')}
+                    min={0}
+                    max={100}
+                    step={0.1}
+                    compact
+                  />
+                  <NumberField
+                    id="hemicellulose-input"
+                    label="Hemicellulose"
+                    unit="%"
+                    value={formData.hemicellulosePercent}
+                    onChange={setField('hemicellulosePercent')}
+                    min={0}
+                    max={100}
+                    step={0.1}
+                    compact
+                  />
+                  <NumberField
+                    id="lignin-input"
+                    label="Lignin"
+                    unit="%"
+                    value={formData.ligninPercent}
+                    onChange={setField('ligninPercent')}
+                    min={0}
+                    max={100}
+                    step={0.1}
+                    compact
+                  />
+                  <NumberField
+                    id="size-input"
+                    label="Particle Size"
+                    unit="mm"
+                    value={formData.sizeMm}
+                    onChange={setField('sizeMm')}
+                    min={0.01}
+                    max={10}
+                    step={0.01}
+                    compact
+                  />
+                </div>
 
-                  <div className="form-group">
-                    <label htmlFor="hemicellulose-input">Hemicellulose (%)</label>
-                    <input
-                      id="hemicellulose-input"
-                      type="number"
-                      step="0.1"
-                      name="hemicellulosePercent"
-                      value={formData.hemicellulosePercent}
-                      onChange={handleChange}
-                    />
+                <div className={`composition-total ${compositionTotal > 100 ? 'over' : ''}`}>
+                  <div className="composition-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.min(100, Number(formData.cellulosePercent) || 0)}%` }} className="seg-cellulose" />
+                    <span style={{ width: `${Math.min(100, Number(formData.hemicellulosePercent) || 0)}%` }} className="seg-hemi" />
+                    <span style={{ width: `${Math.min(100, Number(formData.ligninPercent) || 0)}%` }} className="seg-lignin" />
                   </div>
-
-                  <div className="form-group">
-                    <label htmlFor="lignin-input">Lignin (%)</label>
-                    <input
-                      id="lignin-input"
-                      type="number"
-                      step="0.1"
-                      name="ligninPercent"
-                      value={formData.ligninPercent}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="size-input">Particle Size (mm)</label>
-                    <input
-                      id="size-input"
-                      type="number"
-                      step="0.01"
-                      name="sizeMm"
-                      value={formData.sizeMm}
-                      onChange={handleChange}
-                    />
-                  </div>
+                  <span>
+                    {compositionTotal > 100
+                      ? `Total is ${compositionTotal.toFixed(1)}%. Cellulose + hemicellulose + lignin should not exceed 100%.`
+                      : `Cellulose + hemicellulose + lignin = ${compositionTotal.toFixed(1)}%`}
+                  </span>
                 </div>
               </div>
 
@@ -839,54 +975,44 @@ export default function Predict() {
 
                 <div className="form-group">
                   <label htmlFor="hba-select">Hydrogen Bond Acceptor (HBA)</label>
-                  <select id="hba-select" name="hba" value={formData.hba} onChange={handleChange}>
-                    {(options?.hba_compounds || []).map((c) => {
-                      const label = c.name
-                        ? (c.abbreviation && c.abbreviation !== c.name ? `${c.name} (${c.abbreviation})` : c.name)
-                        : c.abbreviation;
-                      return (
-                        <option key={c.abbreviation} value={c.abbreviation}>
-                          {label}
-                        </option>
-                      );
-                    })}
+                  <select id="hba-select" name="hba" value={formData.hba} onChange={handleChange} title={formData.hba}>
+                    {(options?.hba_compounds || []).map((c) => (
+                      <option key={c.abbreviation} value={c.abbreviation}>
+                        {compoundLabel(c)}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="form-group">
                   <label htmlFor="hbd-select">Hydrogen Bond Donor (HBD)</label>
-                  <select id="hbd-select" name="hbd" value={formData.hbd} onChange={handleChange}>
-                    {(options?.hbd_compounds || []).map((c) => {
-                      const label = c.name
-                        ? (c.abbreviation && c.abbreviation !== c.name ? `${c.name} (${c.abbreviation})` : c.name)
-                        : c.abbreviation;
-                      return (
-                        <option key={c.abbreviation} value={c.abbreviation}>
-                          {label}
-                        </option>
-                      );
-                    })}
+                  <select id="hbd-select" name="hbd" value={formData.hbd} onChange={handleChange} title={formData.hbd}>
+                    {(options?.hbd_compounds || []).map((c) => (
+                      <option key={c.abbreviation} value={c.abbreviation}>
+                        {compoundLabel(c)}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="hbd-hba-ratio-input">
-                    HBD : HBA Molar Ratio
-                    {options?.hbd_hba_ratio_range && (
-                      <span className="param-hint"> ({options.hbd_hba_ratio_range.min} – {options.hbd_hba_ratio_range.max})</span>
-                    )}
-                  </label>
-                  <input
-                    id="hbd-hba-ratio-input"
-                    type="number"
-                    step="0.1"
-                    name="hbdHbaRatio"
-                    value={formData.hbdHbaRatio}
-                    onChange={handleChange}
-                    min={options?.hbd_hba_ratio_range?.min}
-                    max={options?.hbd_hba_ratio_range?.max}
-                  />
+                <div className="des-summary">
+                  <span className="des-pill">{formData.hba || 'HBA'}</span>
+                  <span className="des-plus">+</span>
+                  <span className="des-pill">{formData.hbd || 'HBD'}</span>
+                  <span className="des-ratio">1 : {formData.hbdHbaRatio || '—'}</span>
                 </div>
+
+                <NumberField
+                  id="hbd-hba-ratio-input"
+                  label="HBD : HBA Molar Ratio"
+                  value={formData.hbdHbaRatio}
+                  onChange={setField('hbdHbaRatio')}
+                  min={ratioRange.min}
+                  max={ratioRange.max}
+                  step={0.1}
+                  slider
+                  presets={ratioRange.values}
+                />
               </div>
 
               {/* Card 3: Reaction Conditions */}
@@ -896,55 +1022,38 @@ export default function Predict() {
                   <span>Reaction Conditions</span>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="temperature-input">
-                    Temperature ({tempSymbol})
-                    <span className="param-hint">
-                      {' '}
-                      ({getTempRange(options?.temperature_range?.min ?? 60, options?.temperature_range?.max ?? 200).label})
-                    </span>
-                  </label>
-                  <input
-                    id="temperature-input"
-                    type="number"
-                    step={tempUnit === 'kelvin' ? '0.1' : '1'}
-                    name="temperature"
-                    value={formData.temperature}
-                    onChange={handleChange}
-                    min={getTempRange(options?.temperature_range?.min ?? 60, options?.temperature_range?.max ?? 200).min}
-                    max={getTempRange(options?.temperature_range?.min ?? 60, options?.temperature_range?.max ?? 200).max}
-                  />
-                </div>
+                <NumberField
+                  id="temperature-input"
+                  label="Temperature"
+                  unit={tempSymbol}
+                  value={formData.temperature}
+                  onChange={setField('temperature')}
+                  min={tempRange.min}
+                  max={tempRange.max}
+                  step={tempUnit === 'kelvin' ? 0.1 : 1}
+                  slider
+                  presets={tempPresets}
+                />
 
-                <div className="form-group">
-                  <label htmlFor="lsr-input">
-                    Solid-to-Liquid Ratio (1:X)
-                    {options?.liquid_solid_ratio_range && (
-                      <span className="param-hint"> ({options.liquid_solid_ratio_range.min} – {options.liquid_solid_ratio_range.max})</span>
-                    )}
-                  </label>
-                  <input
-                    id="lsr-input"
-                    type="number"
-                    name="liquidSolidRatio"
-                    value={formData.liquidSolidRatio}
-                    onChange={handleChange}
-                    min={options?.liquid_solid_ratio_range?.min}
-                    max={options?.liquid_solid_ratio_range?.max}
-                  />
-                </div>
+                <NumberField
+                  id="lsr-input"
+                  label="Solid-to-Liquid Ratio (1 : X)"
+                  value={formData.liquidSolidRatio}
+                  onChange={setField('liquidSolidRatio')}
+                  min={lsrRange.min}
+                  max={lsrRange.max}
+                  step={1}
+                  slider
+                  presets={lsrRange.values}
+                  formatPreset={(p) => `1:${p}`}
+                  help={`1 g biomass per ${formData.liquidSolidRatio || '—'} g of DES`}
+                />
 
-                <div className="form-group">
-                  <label htmlFor="time-range-input">Reaction Time Range (min)</label>
-                  <input
-                    id="time-range-input"
-                    type="text"
-                    name="timeRange"
-                    value={formData.timeRange}
-                    onChange={handleChange}
-                    placeholder="10 – 180"
-                  />
-                </div>
+                <TimeRangeField
+                  id="time-range-input"
+                  value={formData.timeRange}
+                  onChange={setField('timeRange')}
+                />
               </div>
             </div>
 
@@ -1026,8 +1135,8 @@ export default function Predict() {
 
             {/* Action Bar */}
             <div className="action-bar" style={{ marginTop: 24 }}>
-              <button className="action-btn" onClick={handleDownloadPDF} title="Download printable Multi-Model PDF Dossier">
-                <Download size={16} /> Export Multi-Model PDF Dossier
+              <button className="action-btn" onClick={handleDownloadPDF} title="Download printable Multi-Model PDF Report">
+                <Download size={16} /> Export Multi-Model PDF Report
               </button>
               <button className="action-btn" onClick={handleDownloadCSV} title="Export All 4 Models CSV Data">
                 <Download size={16} /> Export All Models CSV

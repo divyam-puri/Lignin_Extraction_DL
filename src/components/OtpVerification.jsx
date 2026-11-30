@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Mail, CheckCircle2, AlertCircle, RefreshCw, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNotify } from '../context/NotifyContext';
 import './OtpVerification.css';
 
 export default function OtpVerification({ email, onVerified, onBack }) {
   const { verifyOTP, resendOTP } = useAuth();
+  const { toast } = useNotify();
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -90,6 +92,7 @@ export default function OtpVerification({ email, onVerified, onBack }) {
     try {
       await verifyOTP(email, otpCode);
       setSuccessMsg('Email verified successfully! Logging you in...');
+      toast.success('Email verified. You are now signed in.');
       setTimeout(() => {
         if (onVerified) onVerified();
       }, 1000);
@@ -112,6 +115,7 @@ export default function OtpVerification({ email, onVerified, onBack }) {
     try {
       const res = await resendOTP(email);
       setSuccessMsg(res?.message || 'New 6-digit verification code sent to your email!');
+      toast.success('A new verification code has been sent to your email.');
       setCooldown(60);
       setDigits(['', '', '', '', '', '']);
       if (inputRefs.current[0]) inputRefs.current[0].focus();

@@ -5,6 +5,7 @@ import { Search, Eye, GitCompareArrows, Trash2, Download, FileText, Plus, CheckS
 import { apiGetHistory, apiDeletePrediction, apiGenerateReport, isAuthenticated } from '../services/api';
 import { exportToCSV, exportToPrintablePDF } from '../utils/exportUtils';
 import { usePreferences } from '../context/PreferencesContext';
+import { useNotify } from '../context/NotifyContext';
 import YieldTimeChart from '../components/Charts/YieldTimeChart';
 import './History.css';
 
@@ -20,6 +21,7 @@ function getBadgeClass(perf) {
 
 export default function History() {
   const { formatTemp, tempSymbol } = usePreferences();
+  const { toast, confirm, prompt } = useNotify();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [predictions, setPredictions] = useState([]);
@@ -100,20 +102,27 @@ export default function History() {
 
   const handleGenerateReportFromSelected = async () => {
     if (!selectedIds.length) {
-      alert('Please select at least one prediction to generate a report.');
+      toast.warning('Please select at least one prediction to generate a report.');
       return;
     }
-    const title = prompt('Enter a title for this Report:', `Analysis Dossier (${selectedIds.length} Runs)`);
+    const title = await prompt({
+      title: 'Name your report',
+      message: `This report will include ${selectedIds.length} selected prediction${selectedIds.length > 1 ? 's' : ''}.`,
+      defaultValue: `Analysis Report (${selectedIds.length} Runs)`,
+      placeholder: 'Report title',
+      confirmText: 'Create Report',
+    });
     if (!title) return;
 
-    try {
-      await apiGenerateReport(title, selectedIds);
-      alert('Report successfully created and saved!');
-      navigate('/reports');
-    } catch (err) {
-      alert(err.message || 'Failed to generate report');
-    }
+    const created = await toast.task(() => apiGenerateReport(title, selectedIds), {
+      loading: `Creating report "${title}"…`,
+      success: `Report "${title}" created and saved.`,
+      error: 'Failed to generate report.',
+    });
+    if (created) navigate('/reports');
   };
+
+  const runsLabel = (n) => `${n} prediction${n === 1 ? '' : 's'}`;
 
   const handleExportCSVAll = () => {
     const itemsToExport = selectedIds.length
@@ -121,10 +130,14 @@ export default function History() {
       : predictions;
 
     if (!itemsToExport.length) {
-      alert('No predictions to export.');
+      toast.info('No predictions to export.');
       return;
     }
-    exportToCSV(itemsToExport, `lignin_predictions_history_${Date.now()}.csv`);
+    toast.task(() => exportToCSV(itemsToExport, `lignin_predictions_history_${Date.now()}.csv`), {
+      loading: `Preparing CSV with ${runsLabel(itemsToExport.length)}…`,
+      success: (name) => `CSV downloaded (${runsLabel(itemsToExport.length)}): ${name}`,
+      error: 'Could not create the CSV file.',
+    });
   };
 
   const handleExportPDFSelected = () => {
@@ -133,10 +146,30 @@ export default function History() {
       : predictions;
 
     if (!itemsToExport.length) {
-      alert('No predictions to export.');
+      toast.info('No predictions to export.');
       return;
     }
-    exportToPrintablePDF(itemsToExport, `Selected Analysis (${itemsToExport.length} Runs)`);
+    toast.task(() => exportToPrintablePDF(itemsToExport, `Selected Analysis (${itemsToExport.length} Runs)`), {
+      loading: `Generating PDF report for ${runsLabel(itemsToExport.length)}…`,
+      success: (name) => `PDF downloaded: ${name}`,
+      error: 'Could not generate the PDF report.',
+    });
+  };
+
+  const handleExportSinglePDF = (item) => {
+    toast.task(() => exportToPrintablePDF(item, item.model), {
+      loading: 'Generating PDF report…',
+      success: (name) => `PDF downloaded: ${name}`,
+      error: 'Could not generate the PDF report.',
+    });
+  };
+
+  const handleExportSingleCSV = (item) => {
+    toast.task(() => exportToCSV(item, `prediction_${item.id}.csv`), {
+      loading: 'Preparing CSV…',
+      success: (name) => `CSV downloaded: ${name}`,
+      error: 'Could not create the CSV file.',
+    });
   };
 
   const handleCompare = (id) => {
@@ -145,21 +178,33 @@ export default function History() {
       if (!existing.includes(id)) {
         existing.push(id);
         localStorage.setItem('lignin_comparison_ids', JSON.stringify(existing));
+        toast.success('Prediction added to Comparison.');
+      } else {
+        toast.info('This prediction is already in Comparison.');
       }
       navigate('/compare');
     } catch {
+      toast.error('Could not add to Comparison. Opening Comparison Studio.');
       navigate('/compare');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this prediction record?')) return;
-    try {
-      await apiDeletePrediction(id);
+    const ok = await confirm({
+      title: 'Delete this prediction?',
+      message: 'This prediction record will be removed permanently.',
+      confirmText: 'Delete',
+      danger: true,
+    });
+    if (!ok) return;
+    const deleted = await toast.task(() => apiDeletePrediction(id), {
+      loading: 'Deleting prediction…',
+      success: 'Prediction deleted.',
+      error: 'Failed to delete the prediction.',
+    });
+    if (deleted !== undefined) {
       setSelectedIds((prev) => prev.filter((item) => item !== id));
       loadHistory();
-    } catch (err) {
-      alert(err.message || 'Failed to delete');
     }
   };
 
@@ -168,7 +213,7 @@ export default function History() {
       <div className="history-header">
         <div>
           <h1>Prediction History</h1>
-          <p>Explore, filter, export, and generate dossiers from your recorded prediction runs</p>
+          <p>Explore, filter, export, and generate reports from your recorded prediction runs</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button className="btn btn-secondary" onClick={handleExportCSVAll} title="Export current items to CSV">
@@ -176,7 +221,7 @@ export default function History() {
           </button>
           {selectedIds.length > 0 && (
             <>
-              <button className="btn btn-secondary" onClick={handleExportPDFSelected} title="Export selected runs to PDF dossier">
+              <button className="btn btn-secondary" onClick={handleExportPDFSelected} title="Export selected runs to PDF report">
                 <FileText size={15} /> Export PDF ({selectedIds.length})
               </button>
               <button className="btn btn-primary" onClick={handleGenerateReportFromSelected}>
@@ -269,7 +314,7 @@ export default function History() {
                       <button className="history-action-btn" title="View Details & Kinetic Curve" onClick={() => setViewItem(item)}>
                         <Eye size={14} />
                       </button>
-                      <button className="history-action-btn" title="Export Printable PDF" onClick={() => exportToPrintablePDF(item, item.model)}>
+                      <button className="history-action-btn" title="Export Printable PDF" onClick={() => handleExportSinglePDF(item)}>
                         <Download size={14} />
                       </button>
                       <button className="history-action-btn" title="Add to Comparison" onClick={() => handleCompare(item.id)}>
@@ -381,15 +426,15 @@ export default function History() {
                 <div className="history-modal-footer-actions">
                   <button
                     className="btn btn-secondary"
-                    onClick={() => exportToCSV(viewItem, `prediction_${viewItem.id}.csv`)}
+                    onClick={() => handleExportSingleCSV(viewItem)}
                   >
                     <Download size={14} /> Download CSV
                   </button>
                   <button
                     className="btn btn-primary"
-                    onClick={() => exportToPrintablePDF(viewItem, viewItem.model)}
+                    onClick={() => handleExportSinglePDF(viewItem)}
                   >
-                    <FileText size={14} /> Printable Dossier
+                    <FileText size={14} /> Printable Report
                   </button>
                 </div>
               </div>

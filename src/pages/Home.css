@@ -97,7 +97,8 @@
   margin-bottom: 64px;
 }
 
-.btn-primary {
+/* Scoped to the landing page so these don't override the global .btn styles */
+.home-page .btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -111,12 +112,12 @@
   transition: all 0.2s ease;
 }
 
-.btn-primary:hover {
+.home-page .btn-primary:hover {
   background: var(--biomass);
   border-color: var(--des-soft);
 }
 
-.btn-secondary {
+.home-page .btn-secondary {
   display: inline-flex;
   align-items: center;
   background: transparent;
@@ -129,7 +130,7 @@
   transition: all 0.2s ease;
 }
 
-.btn-secondary:hover {
+.home-page .btn-secondary:hover {
   color: var(--text);
 }
 

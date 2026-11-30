@@ -8,7 +8,7 @@ import {
 } from './tempConverter';
 
 /**
- * Utilities for exporting Lignin Prediction Reports as CSV and publication-grade PDF dossiers.
+ * Utilities for exporting Lignin Prediction Reports as CSV and publication-grade PDF reports.
  */
 
 export function formatModelName(modelKey) {
@@ -29,7 +29,7 @@ export function formatModelName(modelKey) {
  */
 export function exportToCSV(predictionOrList, filename = 'lignin_prediction_report.csv', unitOverride = null) {
   const items = Array.isArray(predictionOrList) ? predictionOrList : [predictionOrList];
-  if (!items.length) return;
+  if (!items.length) return false;
 
   const unit = unitOverride || getUserTempUnit();
   const symbol = getTempSymbol(unit);
@@ -80,6 +80,7 @@ export function exportToCSV(predictionOrList, filename = 'lignin_prediction_repo
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  return filename;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -791,9 +792,22 @@ function renderMultiYieldComparisonCanvas(predictionsList, width = 800, height =
 }
 
 /**
- * Render 2-page detailed analytics dossier for an individual prediction run
+ * RGB color for a performance rating (matches getPerformanceColor in Predict.jsx)
  */
-function renderPredictionDossierPages(doc, prediction, index = 0, totalRuns = 1, isFirstPage = false) {
+function getPerformanceRgb(perf) {
+  switch (String(perf)) {
+    case 'Better': return [45, 106, 79];   // #2D6A4F
+    case 'Good': return [64, 145, 108];    // #40916C
+    case 'Average': return [233, 168, 32]; // #E9A820
+    case 'Poor': return [220, 53, 69];     // #DC3545
+    default: return [74, 85, 104];         // #4A5568
+  }
+}
+
+/**
+ * Render 2-page detailed analytics report for an individual prediction run
+ */
+function renderPredictionReportPages(doc, prediction, index = 0, totalRuns = 1, isFirstPage = false) {
   const yieldVal = prediction.lignin_yield ?? prediction.ligninYield ?? '65.1';
   const optTime = prediction.recommended_time ?? prediction.recommendedTime ?? '160';
   const perf = prediction.performance ?? 'Good';
@@ -840,8 +854,8 @@ function renderPredictionDossierPages(doc, prediction, index = 0, totalRuns = 1,
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(14);
   const pageTitle = totalRuns > 1
-    ? `RUN #${index + 1} DOSSIER: ${plant}`
-    : 'LIGNIN EXTRACTION PREDICTION DOSSIER';
+    ? `RUN #${index + 1} REPORT: ${plant}`
+    : 'LIGNIN EXTRACTION PREDICTION REPORT';
   doc.text(pageTitle, 14, 11);
 
   doc.setFont('helvetica', 'normal');
@@ -860,7 +874,7 @@ function renderPredictionDossierPages(doc, prediction, index = 0, totalRuns = 1,
     { label: 'PREDICTED YIELD', val: `${yieldVal}%`, color: [45, 106, 79] },
     { label: 'OPTIMAL TIME', val: `${optTime} min`, color: [30, 41, 59] },
     { label: 'CONFIDENCE', val: `${conf}%`, color: [45, 106, 79] },
-    { label: 'PERFORMANCE', val: String(perf), color: [16, 185, 129] },
+    { label: 'PERFORMANCE', val: String(perf), color: getPerformanceRgb(perf) },
   ];
 
   kpis.forEach((kpi, idx) => {
@@ -992,11 +1006,11 @@ function renderPredictionDossierPages(doc, prediction, index = 0, totalRuns = 1,
  * Supports both single prediction objects and arrays of predictions for multi-run reports.
  */
 export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architecture') {
-  if (!predictionOrList) return;
+  if (!predictionOrList) return false;
 
   const isArray = Array.isArray(predictionOrList);
   const list = isArray ? predictionOrList : [predictionOrList];
-  if (!list.length) return;
+  if (!list.length) return false;
 
   const activeModelName = modelName || list[0]?.model || 'NODE Augmented';
 
@@ -1009,7 +1023,7 @@ export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architect
 
     if (list.length > 1) {
       // ═════════════════════════════════════════════════════════════════════════
-      // MULTI-RUN DOSSIER REPORT
+      // MULTI-RUN REPORT
       // Page 1: Multi-Condition Matrix + Multi-Curve Kinetic Overlay + Comparison Bar
       // ═════════════════════════════════════════════════════════════════════════
       doc.setFillColor(27, 67, 50); // #1B4332
@@ -1018,7 +1032,7 @@ export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architect
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(15);
-      doc.text('LIGNIN EXTRACTION MULTI-RUN DOSSIER', 14, 11);
+      doc.text('LIGNIN EXTRACTION MULTI-RUN REPORT', 14, 11);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
@@ -1077,16 +1091,16 @@ export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architect
       doc.addImage(multiBarImg, 'PNG', 14, graph2Y + 3, 182, 52);
 
       // ═════════════════════════════════════════════════════════════════════════
-      // Render Individual Full 2-Page Dossiers for EVERY prediction in the report
+      // Render Individual Full 2-Page Reports for EVERY prediction in the report
       // ═════════════════════════════════════════════════════════════════════════
       list.forEach((p, idx) => {
-        renderPredictionDossierPages(doc, p, idx, list.length);
+        renderPredictionReportPages(doc, p, idx, list.length);
       });
     } else {
       // ═════════════════════════════════════════════════════════════════════════
-      // SINGLE PREDICTION DOSSIER (2 Pages with all 4 charts)
+      // SINGLE PREDICTION REPORT (2 Pages with all 4 charts)
       // ═════════════════════════════════════════════════════════════════════════
-      renderPredictionDossierPages(doc, list[0], 0, 1, true);
+      renderPredictionReportPages(doc, list[0], 0, 1, true);
     }
 
     // Footers across all generated pages
@@ -1097,7 +1111,7 @@ export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architect
       doc.setFontSize(7.5);
       doc.setTextColor(148, 163, 184);
       doc.text(
-        `Central Lignin Biorefinery Portal  •  Page ${i} of ${pageCount}  •  Publication-Grade Research Dossier`,
+        `Central Lignin Biorefinery Portal  •  Page ${i} of ${pageCount}  •  Publication-Grade Research Report`,
         105,
         290,
         { align: 'center' }
@@ -1105,9 +1119,12 @@ export function exportToPrintablePDF(predictionOrList, modelName = 'ML Architect
     }
 
     const cleanTitle = (list.length > 1 ? `batch_${list.length}_runs` : `${list[0]?.plant || 'prediction'}`).toLowerCase().replace(/\s+/g, '_');
-    doc.save(`lignin_dossier_${cleanTitle}.pdf`);
+    const pdfName = `lignin_report_${cleanTitle}.pdf`;
+    doc.save(pdfName);
+    return pdfName;
   } catch (error) {
     console.error('PDF generation error:', error);
+    return false;
   }
 }
 

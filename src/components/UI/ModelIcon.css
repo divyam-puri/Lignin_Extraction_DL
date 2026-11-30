@@ -1,0 +1,29 @@
+.model-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  color: inherit;
+}
+
+/* Small "+" badge for NODE Augmented */
+.model-icon-badge {
+  position: absolute;
+  right: -22%;
+  bottom: -18%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #C47A35;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+/* On the selected (dark green) model card, ring the badge in green instead of white */
+.model-card-active .model-icon-badge,
+.result-model-icon .model-icon-badge {
+  box-shadow: 0 0 0 2px #2D6A4F;
+}

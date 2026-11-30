@@ -21,6 +21,9 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # Bearer token extractor
 security = HTTPBearer(auto_error=False)
 
+# bcrypt only uses the first 72 bytes of a password
+MAX_PASSWORD_BYTES = 72
+
 
 def validate_password_strength(password: str) -> tuple[bool, str]:
     """
@@ -33,6 +36,9 @@ def validate_password_strength(password: str) -> tuple[bool, str]:
     """
     if not password or len(password) < 8:
         return False, "Password must be at least 8 characters long."
+    # bcrypt silently ignores everything after the first 72 bytes
+    if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        return False, f"Password must be at most {MAX_PASSWORD_BYTES} characters long."
     if not re.search(r"[A-Z]", password):
         return False, "Password must contain at least one uppercase letter (A-Z)."
     if not re.search(r"[a-z]", password):
@@ -57,9 +63,27 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     """Create a JWT access token."""
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode.update({"exp": expire})
+    now = datetime.now(timezone.utc)
+    expire = now + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    to_encode.update({"exp": expire, "iat": int(now.timestamp())})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def is_token_revoked(payload: dict, user_doc: dict) -> bool:
+    """
+    A token is revoked if it was issued before the user's last password change.
+    Tokens without an "iat" claim (issued before this check existed) are revoked
+    only for users who have changed their password since.
+    """
+    changed_at = user_doc.get("password_changed_at")
+    if not changed_at:
+        return False
+    try:
+        changed_ts = int(datetime.fromisoformat(changed_at).timestamp())
+    except (ValueError, TypeError):
+        return False
+    issued_at = payload.get("iat") or 0
+    return int(issued_at) < changed_ts
 
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
@@ -92,6 +116,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     user_doc = await db.users.find_one(query)
     if not user_doc:
         raise HTTPException(status_code=401, detail="User not found")
+    if is_token_revoked(payload, user_doc):
+        raise HTTPException(status_code=401, detail="Session expired after password change. Please log in again.")
 
     return {
         "id": str(user_doc["_id"]),
@@ -121,7 +147,7 @@ async def get_optional_current_user(credentials: Optional[HTTPAuthorizationCrede
             query = {"_id": user_id}
 
         user_doc = await db.users.find_one(query)
-        if user_doc:
+        if user_doc and not is_token_revoked(payload, user_doc):
             return {
                 "id": str(user_doc["_id"]),
                 "name": user_doc["name"],

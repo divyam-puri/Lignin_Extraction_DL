@@ -20,7 +20,7 @@ const WORKFLOW_STEPS = [
   { id: 'neural', icon: <Cpu size={24} />, title: 'Inference', desc: 'AI forward pass', details: 'Your parameters are vectorized and passed through a deep neural network, mapping complex non-linear chemical interactions in milliseconds.' },
   { id: 'yield', icon: <Target size={24} />, title: 'Prediction', desc: 'Yield & purity', details: 'The AI outputs the predicted lignin yield percentage, providing a highly accurate forecast of extraction efficiency before stepping into the lab.' },
   { id: 'kinetics', icon: <LineChart size={24} />, title: 'Kinetics', desc: 'Extraction curves', details: 'Generate detailed time-series curves that visualize the extraction velocity and yield trajectory over the entire reaction duration (0-180 min).' },
-  { id: 'export', icon: <FileDown size={24} />, title: 'Export', desc: 'PDF research dossier', details: 'Download a comprehensive, publication-ready PDF dossier containing all input parameters, predicted yields, kinetic charts, and model benchmark comparisons.' },
+  { id: 'export', icon: <FileDown size={24} />, title: 'Export', desc: 'PDF research report', details: 'Download a comprehensive, publication-ready PDF report containing all input parameters, predicted yields, kinetic charts, and model benchmark comparisons.' },
 ];
 
 export default function WorkflowWave() {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, User, ArrowLeft, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNotify } from '../context/NotifyContext';
 import OtpVerification from '../components/OtpVerification';
 import PasswordRequirements from '../components/PasswordRequirements';
 import { checkPasswordConstraints } from '../utils/passwordValidator';
@@ -10,6 +11,7 @@ import './Auth.css';
 export default function Signup() {
   const navigate = useNavigate();
   const { signup, isAuthenticated } = useAuth();
+  const { toast } = useNotify();
 
   const [step, setStep] = useState('form'); // 'form' | 'otp'
   const [showPassword, setShowPassword] = useState(false);
@@ -73,7 +75,9 @@ export default function Signup() {
       const res = await signup(cleanName, cleanEmail, form.password);
       if (res?.status === 'verification_required' || !res?.access_token) {
         setStep('otp');
+        toast.success(`Account created. A 6-digit verification code was sent to ${cleanEmail}.`);
       } else {
+        toast.success('Account created. Welcome!');
         navigate('/predict', { replace: true });
       }
     } catch (err) {

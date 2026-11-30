@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useNotify } from '../context/NotifyContext';
 import { apiForgotPassword, apiResetPassword } from '../services/api';
 import OtpVerification from '../components/OtpVerification';
 import PasswordRequirements from '../components/PasswordRequirements';
@@ -23,6 +24,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isAuthenticated } = useAuth();
+  const { toast } = useNotify();
 
   // Navigation / multi-step state: 'form' | 'otp' | 'forgot_email' | 'forgot_reset'
   const [step, setStep] = useState('form');
@@ -80,11 +82,13 @@ export default function Login() {
     setLoading(true);
     try {
       await login(cleanEmail, password);
+      toast.success('Signed in successfully. Welcome back!');
       const from = location.state?.from?.pathname || '/predict';
       navigate(from, { replace: true });
     } catch (err) {
       if (err.status === 403 || err.message?.toLowerCase().includes('not verified')) {
         setStep('otp');
+        toast.info('Your email is not verified yet. Enter the code sent to your inbox.');
       } else {
         setError(err.message || 'Invalid email or password. Please try again.');
       }
@@ -109,6 +113,7 @@ export default function Login() {
     try {
       const res = await apiForgotPassword(cleanEmail);
       setSuccess(res.message || 'Verification code sent! Please check your email.');
+      toast.success(`Password reset code sent to ${cleanEmail}. Check your inbox (and spam folder).`);
       setStep('forgot_reset');
       setResendCooldown(30);
     } catch (err) {
@@ -134,6 +139,7 @@ export default function Login() {
     try {
       const res = await apiForgotPassword(cleanEmail);
       setSuccess(res.message || 'A fresh verification code has been sent to your email.');
+      toast.success('A new reset code has been sent to your email.');
       setResendCooldown(30);
     } catch (err) {
       setError(err.message || 'Failed to resend code. Please try again.');
@@ -169,6 +175,7 @@ export default function Login() {
     try {
       const res = await apiResetPassword(email.trim().toLowerCase(), cleanOtp, newPassword);
       setSuccess(res.message || 'Password reset successfully! Please sign in with your new password.');
+      toast.success('Password reset. Please sign in with your new password.');
       setStep('form');
       setPassword('');
       setNewPassword('');
@@ -195,7 +202,7 @@ export default function Login() {
           <div className="auth-brand-tagline">Predict. Analyze. Optimize.</div>
           <p className="auth-brand-desc">
             Sign in to access your prediction history, saved comparisons,
-            and research dossiers. Secure authentication with email recovery.
+            and research reports. Secure authentication with email recovery.
           </p>
         </div>
       </div>

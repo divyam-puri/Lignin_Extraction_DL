@@ -155,13 +155,18 @@ export async function apiUpdateProfile(name) {
 }
 
 export async function apiChangePassword(currentPassword, newPassword) {
-  return apiFetch('/auth/change-password', {
+  const data = await apiFetch('/auth/change-password', {
     method: 'POST',
     body: JSON.stringify({
       current_password: currentPassword,
       new_password: newPassword,
     }),
   });
+  // Old tokens are revoked by the password change; keep this session alive with the new one
+  if (data.access_token) {
+    setToken(data.access_token);
+  }
+  return data;
 }
 
 export async function apiForgotPassword(email) {
@@ -198,7 +203,7 @@ export async function apiPredict(formData) {
       time_range: formData.time_range || formData.timeRange || '10 – 180',
       ratio: formData.ratio || '1:20',
       ph: Number(formData.ph ?? 7.0),
-      model: formData.model || 'node_augmented',
+      model: formData.model || 'node',
       cellulose_percent: formData.cellulose_percent !== undefined ? Number(formData.cellulose_percent) : undefined,
       hemicellulose_percent: formData.hemicellulose_percent !== undefined ? Number(formData.hemicellulose_percent) : undefined,
       lignin_percent: formData.lignin_percent !== undefined ? Number(formData.lignin_percent) : undefined,

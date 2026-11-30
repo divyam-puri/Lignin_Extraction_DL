@@ -6,7 +6,6 @@ with maximum inbox deliverability and anti-spam RFC header compliance.
 import asyncio
 import logging
 import smtplib
-import uuid
 from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -50,14 +49,13 @@ def _send_smtp_sync(to_email: str, subject: str, html_body: str, plain_text: str
     msg["To"] = to_email
     msg["Reply-To"] = from_address
 
-    # 2. Critical Anti-Spam RFC Headers
+    # 2. Standard RFC 5322 headers only. Non-standard X- headers (custom X-Mailer,
+    #    X-Entity-Ref-ID, X-Auto-Response-Suppress) are unusual for personal Gmail mail
+    #    and can add to spam scores, so they are intentionally left out.
     msg["Date"] = formatdate(localtime=True)
-    msg["Message-ID"] = make_msgid(domain=SMTP_HOST.replace("smtp.", "") if "smtp." in SMTP_HOST else "gmail.com")
-    msg["MIME-Version"] = "1.0"
-    msg["X-Mailer"] = "Lignin-Research-Portal/1.0"
+    sender_domain = SMTP_USER.split("@")[-1] if "@" in SMTP_USER else "gmail.com"
+    msg["Message-ID"] = make_msgid(domain=sender_domain)
     msg["Auto-Submitted"] = "auto-generated"
-    msg["X-Auto-Response-Suppress"] = "All"
-    msg["X-Entity-Ref-ID"] = str(uuid.uuid4())
 
     # 3. Balanced Multipart/Alternative Payload (Plain text MUST precede HTML)
     part_text = MIMEText(plain_text, "plain", "utf-8")
@@ -223,7 +221,7 @@ async def send_verification_otp_email(to_email: str, name: str, otp: str) -> boo
               <table border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;">
-                    🌿 AI-Powered Lignin Yield Predictor
+                    AI-Powered Lignin Yield Predictor
                   </td>
                 </tr>
                 <tr>
@@ -258,10 +256,10 @@ async def send_verification_otp_email(to_email: str, name: str, otp: str) -> boo
               </table>
 
               <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #64748b;">
-                ⏱️ This code will expire in <strong>10 minutes</strong>.
+                This code will expire in <strong>10 minutes</strong>.
               </p>
               <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748b;">
-                🔒 If you did not request this verification code, you can safely ignore this email. No action is required.
+                If you did not request this verification code, you can safely ignore this email. No action is required.
               </p>
             </td>
           </tr>
@@ -273,7 +271,7 @@ async def send_verification_otp_email(to_email: str, name: str, otp: str) -> boo
                 &copy; {current_year} AI Lignin Yield Predictor &bull; Capstone Research Project
               </p>
               <p style="margin: 0; font-size: 11px; color: #cbd5e1;">
-                This is an automated system notification. Please do not reply directly to this email.
+                You received this email because this address was used on the Lignin Yield Predictor portal.
               </p>
             </td>
           </tr>
@@ -327,7 +325,7 @@ async def send_password_reset_otp_email(to_email: str, name: str, otp: str) -> b
               <table border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.3px;">
-                    🌿 AI-Powered Lignin Yield Predictor
+                    AI-Powered Lignin Yield Predictor
                   </td>
                 </tr>
                 <tr>
@@ -362,10 +360,10 @@ async def send_password_reset_otp_email(to_email: str, name: str, otp: str) -> b
               </table>
 
               <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #64748b;">
-                ⏱️ This code is valid for <strong>10 minutes</strong>.
+                This code is valid for <strong>10 minutes</strong>.
               </p>
               <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748b;">
-                🔒 If you did not initiate this password reset, you can safely ignore this email. Your existing password remains secure.
+                If you did not initiate this password reset, you can safely ignore this email. Your existing password remains secure.
               </p>
             </td>
           </tr>
@@ -377,7 +375,7 @@ async def send_password_reset_otp_email(to_email: str, name: str, otp: str) -> b
                 &copy; {current_year} AI Lignin Yield Predictor &bull; Capstone Research Project
               </p>
               <p style="margin: 0; font-size: 11px; color: #cbd5e1;">
-                This is an automated system notification. Please do not reply directly to this email.
+                You received this email because this address was used on the Lignin Yield Predictor portal.
               </p>
             </td>
           </tr>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
+import { useNotify } from '../context/NotifyContext';
 import {
   apiGetHistory,
   apiGetReports,
@@ -38,6 +39,7 @@ import './Profile.css';
 export default function Profile() {
   const { user, isAuthenticated, logout, updateProfile } = useAuth();
   const { preferences, updatePreferences, formatTemp, tempSymbol } = usePreferences();
+  const { toast } = useNotify();
   const navigate = useNavigate();
 
   // Tab State
@@ -101,17 +103,26 @@ export default function Profile() {
 
   const handleSaveName = async () => {
     const trimmed = nameInput.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      toast.warning('Name cannot be empty.');
+      return;
+    }
+    if (trimmed === user?.name) {
+      setIsEditingName(false);
+      toast.info('No changes to save.');
+      return;
+    }
     setNameLoading(true);
-    try {
-      const updated = await apiUpdateProfile(trimmed);
+    const updated = await toast.task(() => apiUpdateProfile(trimmed), {
+      loading: 'Updating your name…',
+      success: `Name updated to "${trimmed}".`,
+      error: 'Failed to update name.',
+    });
+    if (updated) {
       updateProfile(updated);
       setIsEditingName(false);
-    } catch (err) {
-      alert(err.message || 'Failed to update name');
-    } finally {
-      setNameLoading(false);
     }
+    setNameLoading(false);
   };
 
   const handlePasswordChange = async (e) => {
@@ -121,6 +132,11 @@ export default function Profile() {
 
     if (!currentPassword) {
       setPwdError('Please enter your current password.');
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPwdError('New password must be different from your current password.');
       return;
     }
 
@@ -136,14 +152,17 @@ export default function Profile() {
     }
 
     setPwdLoading(true);
+    const pwdToast = toast.loading('Updating your password…');
     try {
       await apiChangePassword(currentPassword, newPassword);
       setPwdSuccess('Password changed successfully.');
+      toast.update(pwdToast, 'success', 'Password changed. Other devices have been signed out.');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
       setPwdError(err.message || 'Failed to update password.');
+      toast.update(pwdToast, 'error', err.message || 'Failed to update password.');
     } finally {
       setPwdLoading(false);
     }
@@ -152,6 +171,7 @@ export default function Profile() {
   const handleSavePreferences = (e) => {
     e.preventDefault();
     updatePreferences(localPrefs);
+    toast.success('Preferences saved. They apply across the app right away.');
     setPrefSavedToast(true);
     setTimeout(() => setPrefSavedToast(false), 2500);
   };
@@ -294,7 +314,13 @@ export default function Profile() {
           </div>
         </div>
 
-        <button onClick={logout} className="profile-logout-btn">
+        <button
+          onClick={() => {
+            logout();
+            toast.success('You have been signed out.');
+          }}
+          className="profile-logout-btn"
+        >
           <LogOut size={16} /> Sign Out
         </button>
       </div>

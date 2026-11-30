@@ -10,6 +10,7 @@ import {
 import { apiGetHistory, isAuthenticated } from '../services/api';
 import { exportToCSV, exportToPrintablePDF } from '../utils/exportUtils';
 import { usePreferences } from '../context/PreferencesContext';
+import { useNotify } from '../context/NotifyContext';
 import './Compare.css';
 
 const COLORS = ['#2D6A4F', '#3182CE', '#D97706', '#8B5CF6'];
@@ -97,6 +98,7 @@ const BenchmarkOverview = ({ selectedRuns }) => {
 };
 
 export default function Compare() {
+  const { toast } = useNotify();
   const { formatTemp, tempSymbol } = usePreferences();
   const [predictions, setPredictions] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -196,7 +198,7 @@ export default function Compare() {
       updateSavedIds(updated);
     } else {
       if (selected.length >= 4) {
-        alert('You can compare up to 4 predictions simultaneously. Please uncheck a run first.');
+        toast.warning('You can compare up to 4 predictions at a time. Please uncheck a run first.');
         return;
       }
       const updated = [...selected, item];
@@ -214,18 +216,34 @@ export default function Compare() {
   };
 
   const handleExportPDF = () => {
-    if (!selected.length) return;
-    exportToPrintablePDF(selected, `Comparison Benchmark Dossier (${selected.length} Runs)`);
+    if (!selected.length) {
+      toast.info('Select at least one run to export.');
+      return;
+    }
+    toast.task(() => exportToPrintablePDF(selected, `Comparison Benchmark Report (${selected.length} Runs)`), {
+      loading: `Generating comparison PDF for ${selected.length} run${selected.length === 1 ? '' : 's'}…`,
+      success: (name) => `PDF downloaded: ${name}`,
+      error: 'Could not generate the comparison PDF.',
+    });
   };
 
   const handleExportCSV = () => {
-    if (!selected.length) return;
-    exportToCSV(selected, `lignin_comparison_matrix_${Date.now()}.csv`);
+    if (!selected.length) {
+      toast.info('Select at least one run to export.');
+      return;
+    }
+    toast.task(() => exportToCSV(selected, `lignin_comparison_matrix_${Date.now()}.csv`), {
+      loading: 'Preparing comparison CSV…',
+      success: (name) => `CSV downloaded: ${name}`,
+      error: 'Could not create the CSV file.',
+    });
   };
 
   const handleClear = () => {
+    const count = selected.length;
     setSelected([]);
     updateSavedIds([]);
+    toast.info(`Cleared ${count} run${count === 1 ? '' : 's'} from the comparison.`);
   };
 
   return (
@@ -248,7 +266,7 @@ export default function Compare() {
         {selected.length > 0 && (
           <div className="compare-header-actions">
             <button onClick={handleExportPDF} className="btn btn-primary btn-sm" title="Export printable PDF report">
-              <Download size={15} /> Export PDF Dossier
+              <Download size={15} /> Export PDF Report
             </button>
             <button onClick={handleExportCSV} className="btn btn-secondary btn-sm" title="Export CSV matrix">
               <FileText size={15} /> Export CSV

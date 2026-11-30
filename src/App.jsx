@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { PreferencesProvider } from './context/PreferencesContext';
+import { NotifyProvider } from './context/NotifyContext';
 import Layout from './components/Layout/Layout';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <AuthProvider>
       <PreferencesProvider>
+        <NotifyProvider>
         <BrowserRouter>
           <Suspense fallback={<PageLoading />}>
             <Routes>
@@ -54,6 +56,7 @@ export default function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
+        </NotifyProvider>
       </PreferencesProvider>
     </AuthProvider>
   );

@@ -35,6 +35,9 @@ from services.email_service import send_verification_otp_email, send_password_re
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 logger = logging.getLogger(__name__)
 
+# Minimum gap before a login attempt by an unverified user triggers another OTP email
+LOGIN_OTP_COOLDOWN_SECONDS = 60
+
 
 def generate_otp() -> str:
     """Generate a secure 6-digit numeric OTP."""
@@ -228,28 +231,46 @@ async def login(credentials: UserLogin):
 
     # Check email verification status
     if not user_doc.get("is_verified", False):
-        # Trigger an OTP email automatically if expired or missing
         now = datetime.now(timezone.utc)
-        otp = generate_otp()
-        expires_at = (now + timedelta(minutes=10)).isoformat()
-        await db.users.update_one(
-            {"_id": user_doc["_id"]},
-            {
-                "$set": {
-                    "verification_otp": otp,
-                    "otp_expires_at": expires_at,
-                    "last_otp_sent_at": now.isoformat(),
-                }
-            },
-        )
-        email_sent = await send_verification_otp_email(to_email=email_clean, name=user_doc.get("name", "Researcher"), otp=otp)
-        if not email_sent:
-            logger.info("🔑 [DEV] Login-verify OTP for %s: %s", email_clean, otp)
-        
+
+        # Avoid sending near-identical emails in quick succession (hurts sender reputation):
+        # if a still-valid code was sent recently, ask the user to use that one.
+        recently_sent = False
+        try:
+            last_sent = datetime.fromisoformat(user_doc.get("last_otp_sent_at") or "")
+            expires = datetime.fromisoformat(user_doc.get("otp_expires_at") or "")
+            recently_sent = (
+                user_doc.get("verification_otp")
+                and (now - last_sent).total_seconds() < LOGIN_OTP_COOLDOWN_SECONDS
+                and now < expires
+            )
+        except ValueError:
+            pass
+
+        if recently_sent:
+            message = "Your email is not verified yet. Please use the verification code we recently sent to your email."
+        else:
+            otp = generate_otp()
+            expires_at = (now + timedelta(minutes=10)).isoformat()
+            await db.users.update_one(
+                {"_id": user_doc["_id"]},
+                {
+                    "$set": {
+                        "verification_otp": otp,
+                        "otp_expires_at": expires_at,
+                        "last_otp_sent_at": now.isoformat(),
+                    }
+                },
+            )
+            email_sent = await send_verification_otp_email(to_email=email_clean, name=user_doc.get("name", "Researcher"), otp=otp)
+            if not email_sent:
+                logger.info("🔑 [DEV] Login-verify OTP for %s: %s", email_clean, otp)
+            message = "Your email is not verified yet. We have sent a new verification code to your email."
+
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
-                "message": "Your email is not verified yet. We have sent a new verification code to your email.",
+                "message": message,
                 "email": email_clean,
                 "is_verified": False,
             },
@@ -307,19 +328,34 @@ async def change_password(
     data: PasswordChange,
     current_user: dict = Depends(get_current_user),
 ):
-    """Change current user password in MongoDB."""
+    """
+    Change current user password in MongoDB.
+    All other sessions are signed out; a fresh token is returned for this session.
+    """
+    db = get_db()
+    query = {"_id": ObjectId(current_user["id"])} if ObjectId.is_valid(current_user["id"]) else {"_id": current_user["id"]}
+    user_doc = await db.users.find_one(query)
+    if not user_doc or not user_doc.get("password_hash") or not verify_password(data.current_password, user_doc["password_hash"]):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+
+    if verify_password(data.new_password, user_doc["password_hash"]):
+        raise HTTPException(status_code=400, detail="New password must be different from your current password.")
+
     is_valid, err_msg = validate_password_strength(data.new_password)
     if not is_valid:
         raise HTTPException(status_code=400, detail=err_msg)
 
-    db = get_db()
-    query = {"_id": ObjectId(current_user["id"])} if ObjectId.is_valid(current_user["id"]) else {"_id": current_user["id"]}
-    user_doc = await db.users.find_one(query)
-    if not user_doc or not verify_password(data.current_password, user_doc["password_hash"]):
-        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    now = datetime.now(timezone.utc)
+    await db.users.update_one(
+        query,
+        {"$set": {
+            "password_hash": hash_password(data.new_password),
+            "password_changed_at": now.isoformat(),
+        }},
+    )
 
-    await db.users.update_one(query, {"$set": {"password_hash": hash_password(data.new_password)}})
-    return {"message": "Password updated successfully"}
+    token = create_access_token(data={"sub": current_user["id"]})
+    return {"message": "Password updated successfully", "access_token": token}
 
 
 @router.post("/forgot-password", response_model=GenericAuthResponse)
@@ -411,6 +447,7 @@ async def reset_password(data: ResetPasswordRequest):
         {
             "$set": {
                 "password_hash": hash_password(data.new_password),
+                "password_changed_at": datetime.now(timezone.utc).isoformat(),
                 "is_verified": True,
             },
             "$unset": {

@@ -157,6 +157,11 @@
   margin-bottom: 14px;
 }
 
+.mmodel-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
 .mmodel-badge {
   display: flex;
   align-items: center;

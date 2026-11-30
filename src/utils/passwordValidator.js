@@ -5,7 +5,10 @@
  * - At least 1 lowercase letter (a-z)
  * - At least 1 number (0-9)
  * - At least 1 special character (!@#$%^&* etc.)
+ * - At most 72 bytes (bcrypt limit)
  */
+
+export const MAX_PASSWORD_BYTES = 72;
 
 export function checkPasswordConstraints(password = '') {
   const pwd = String(password || '');
@@ -18,8 +21,11 @@ export function checkPasswordConstraints(password = '') {
     { id: 'special', label: 'One special character (!@#$%^&*)', met: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(pwd) },
   ];
 
+  // bcrypt only uses the first 72 bytes of a password, so longer ones are rejected
+  const tooLong = new TextEncoder().encode(pwd).length > MAX_PASSWORD_BYTES;
+
   const metCount = rules.filter((r) => r.met).length;
-  const isValid = metCount === rules.length;
+  const isValid = metCount === rules.length && !tooLong;
 
   let strength = { level: '', label: '', score: 0 };
   if (pwd.length > 0) {
@@ -34,7 +40,9 @@ export function checkPasswordConstraints(password = '') {
 
   const unmetRule = rules.find((r) => !r.met);
   const errorMessage = !isValid
-    ? unmetRule
+    ? tooLong
+      ? `Password must be at most ${MAX_PASSWORD_BYTES} characters long.`
+      : unmetRule
       ? `Password must contain ${unmetRule.label.toLowerCase()}`
       : 'Password does not meet security constraints.'
     : '';
