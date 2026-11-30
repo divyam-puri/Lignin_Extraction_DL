@@ -487,7 +487,12 @@
 }
 
 .table-model-icon {
-  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+}
+.mmodel-icon {
+  display: inline-flex;
+  align-items: center;
 }
 
 .table-top-tag {
@@ -617,4 +622,14 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+/* Stop the sticky navbar from covering the section when we scroll to it */
+.multimodel-deepdive-section { scroll-margin-top: 110px; }
+
+/* Small downward nudge on hover so the arrow says "goes down" */
+.mmodel-inspect-btn .inspect-arrow { transition: transform .2s ease; }
+.mmodel-inspect-btn:hover .inspect-arrow { animation: inspectNudge .7s ease infinite; }
+@keyframes inspectNudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }

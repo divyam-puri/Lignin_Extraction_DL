@@ -138,7 +138,7 @@ def load_model(checkpoint_path: str, device: str = "cpu"):
         "n_features": n_features,
         "layer_sizes": layer_sizes,
         "dropouts": dropouts,
-        "blind_r2": float(ckpt.get("blind_r2", 0.8350)),
+        "blind_r2": float(ckpt.get("blind_r2", 0.8574)),
         "dev_r2": float(ckpt.get("dev_r2", 0.9147)),
         "best_params": ckpt.get("best_params", {}),
     }

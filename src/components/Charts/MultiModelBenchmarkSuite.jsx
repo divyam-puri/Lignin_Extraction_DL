@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   LineChart,
   Line,
@@ -17,8 +17,13 @@ import {
   BarChart2,
   CheckCircle2,
   Layers,
-  ArrowUpRight,
+  ArrowDown,
   Info,
+  Zap,
+  Focus,
+  Network,
+  GitBranch,
+  Atom,
 } from 'lucide-react';
 import PredictionChartsSuite from './PredictionChartsSuite';
 import './MultiModelBenchmarkSuite.css';
@@ -28,6 +33,7 @@ const MODEL_SPECS = {
     name: 'NODE Augmented',
     code: 'NODE-Aug',
     icon: '⚡',
+    Icon: Atom,
     color: '#2D6A4F',
     r2: '0.8335',
     accuracy: 83.4,
@@ -37,6 +43,7 @@ const MODEL_SPECS = {
     name: 'NODE',
     code: 'NODE',
     icon: '🌳',
+    Icon: GitBranch,
     color: '#0284C7',
     r2: '0.8726',
     accuracy: 87.3,
@@ -46,18 +53,20 @@ const MODEL_SPECS = {
     name: 'DNN',
     code: 'DNN',
     icon: '🔗',
+    Icon: Network,
     color: '#8B5CF6',
-    r2: '0.8350',
-    accuracy: 83.5,
+        r2: '0.8574',
+    accuracy: 85.7,
     type: 'Deep Multi-Layer Perceptron',
   },
   tabnet: {
     name: 'TabNet',
     code: 'TabNet',
     icon: '🧠',
+    Icon: Focus,
     color: '#F59E0B',
-    r2: '0.7256',
-    accuracy: 72.6,
+       r2: '0.6038',
+    accuracy: 60.4,
     type: 'Attentive Tabular Learning',
   },
 };
@@ -80,6 +89,12 @@ export default function MultiModelBenchmarkSuite({
 }) {
   // Active model selected for deep-dive single chart suite
   const [activeInspectModel, setActiveInspectModel] = useState(bestModelKey || 'node_augmented');
+  const deepDiveRef = useRef(null);
+
+const inspectModel = (modelKey) => {
+  setActiveInspectModel(modelKey);
+  deepDiveRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
   // Find the selected prediction object for deep-dive
   const activePrediction = useMemo(() => {
@@ -161,6 +176,7 @@ export default function MultiModelBenchmarkSuite({
           const spec = MODEL_SPECS[pred.model] || {
             name: pred.model,
             icon: '⚡',
+            Icon: Zap,
             color: '#2D6A4F',
             r2: '0.80',
             accuracy: 80,
@@ -187,7 +203,7 @@ export default function MultiModelBenchmarkSuite({
 
               <div className="mmodel-card-top-row">
                 <div className="mmodel-badge" style={{ backgroundColor: `${spec.color}15`, color: spec.color }}>
-                  <span className="mmodel-icon">{spec.icon}</span>
+                  <span className="mmodel-icon"><spec.Icon size={16} /></span>
                   <span className="mmodel-name">{spec.name}</span>
                 </div>
                 <span className={`mmodel-perf-pill ${getPerformanceBadgeClass(pred.performance)}`}>
@@ -224,26 +240,27 @@ export default function MultiModelBenchmarkSuite({
               </div>
 
               <div className="mmodel-card-footer">
-                <button
-                  type="button"
-                  className="mmodel-inspect-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveInspectModel(pred.model);
-                  }}
-                >
-                  {isSelected ? (
-                    <>
-                      <CheckCircle2 size={14} color={spec.color} />
-                      <span>Inspecting Below</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Inspect Deep Dive</span>
-                      <ArrowUpRight size={14} />
-                    </>
-                  )}
-                </button>
+               <button
+  type="button"
+  className="mmodel-inspect-btn"
+  onClick={(e) => {
+    e.stopPropagation();
+    inspectModel(pred.model);
+  }}
+>
+  {isSelected ? (
+    <>
+      <CheckCircle2 size={14} color={spec.color} />
+      <span>Showing Below</span>
+      <ArrowDown size={14} className="inspect-arrow" />
+    </>
+  ) : (
+    <>
+      <span>View Details Below</span>
+      <ArrowDown size={14} className="inspect-arrow" />
+    </>
+  )}
+</button>
               </div>
             </div>
           );
@@ -371,7 +388,7 @@ export default function MultiModelBenchmarkSuite({
                   >
                     <td>
                       <div className="table-model-cell">
-                        <span className="table-model-icon">{spec?.icon}</span>
+                        <span className="table-model-icon">{spec?.Icon && <spec.Icon size={18} />}</span>
                         <div>
                           <strong>{spec?.name}</strong>
                           {p.model === bestModelKey && <span className="table-top-tag">Top</span>}
@@ -408,6 +425,7 @@ export default function MultiModelBenchmarkSuite({
       </div>
 
       {/* SECTION 5: Individual Deep-Dive Model Tabs */}
+      {/* <div className="multimodel-deepdive-section" ref={deepDiveRef}></div> */}
       <div className="multimodel-deepdive-section">
         <div className="deepdive-header">
           <div className="deepdive-title-wrap">
@@ -429,7 +447,7 @@ export default function MultiModelBenchmarkSuite({
                   onClick={() => setActiveInspectModel(p.model)}
                   style={isSelected ? { borderColor: spec?.color, color: spec?.color } : {}}
                 >
-                  <span>{spec?.icon}</span>
+                  <span style={{ display: 'inline-flex' }}>{spec?.Icon && <spec.Icon size={15} />}</span>
                   <span>{spec?.name}</span>
                   <span className="tab-yield">{p.ligninYield}%</span>
                 </button>

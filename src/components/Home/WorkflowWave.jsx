@@ -13,7 +13,7 @@ import {
 import './WorkflowWave.css';
 
 const WORKFLOW_STEPS = [
-  { id: 'biomass', icon: <Leaf size={24} />, title: 'Biomass', desc: 'Select feedstock & size', details: 'Choose from over 8 supported lignocellulosic feedstocks, including wheat straw, corn stover, and pine wood. The physical structure of the biomass significantly impacts extraction efficiency.' },
+  { id: 'biomass', icon: <Leaf size={24} />, title: 'Biomass', desc: 'Select feedstock & size', details: 'Choose from over 8 supported lignocellulosic feedstocks, including wheat straw, corn stover, and bamboo. The physical structure of the biomass significantly impacts extraction efficiency.' },
   { id: 'pretreat', icon: <FlaskConical size={24} />, title: 'Pretreat', desc: 'Prepare biomass', details: 'Define the physical preparation of the biomass, such as particle size and moisture content, which dictates the accessible surface area for the solvent.' },
   { id: 'solvent', icon: <Droplets size={24} />, title: 'Solvent', desc: 'Set HBA/HBD ratio', details: 'Select specific Hydrogen Bond Acceptors (HBA) and Hydrogen Bond Donors (HBD) to form your Deep Eutectic Solvent, and configure their exact molar ratio.' },
   { id: 'thermo', icon: <Thermometer size={24} />, title: 'Params', desc: 'Temp & time config', details: 'Set the thermodynamic boundaries for the reaction, including operating temperature and extraction duration, which drive the reaction kinetics.' },

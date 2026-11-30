@@ -3,8 +3,8 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
-  ArrowRight, ArrowDown, FileText, Activity, Layers, Zap, Database, Brain, Network, BarChart3, 
-  Search, Lock, CheckCircle, Clock, ShieldCheck, Microscope, Cpu, FlaskConical, Target, Settings2, Sliders, TrendingUp, Sparkles, BrainCircuit, Terminal, Table, Grid, Filter, GitBranch, LineChart, Code, Boxes, GraduationCap, BookOpen, Atom, TestTubes, User, Globe, Share2, Workflow, Mail
+  ArrowRight, ArrowDown, Activity, Layers, Zap, Database, Brain, Network, BarChart3, 
+  Search, Lock, CheckCircle, Clock, ShieldCheck, Microscope, Cpu, FlaskConical, Target, Settings2, Sliders, TrendingUp, Sparkles, BrainCircuit, Terminal, Table, Grid, Filter, GitBranch, LineChart, Code, Boxes, GraduationCap, BookOpen, Atom, TestTubes, User, Share2, Workflow, Mail
 } from 'lucide-react';
 import './About.css';
 
@@ -34,45 +34,38 @@ const CountUp = ({ end, decimals = 0, duration = 2, prefix = '', suffix = '' }) 
 };
 
 // --- Data Objects ---
-const glanceCards = [
-  { val: 467, lbl: 'Experimental observations' },
-  { val: 33, lbl: 'Raw + engineered variables' },
-  { val: 4, lbl: 'Benchmarked model families' },
-  { val: 0.8726, lbl: 'Reported NODE blind-test result (R²)', dec: 4 },
-  { val: 0.0504, lbl: 'Reported NODE blind-test result (MAE)', dec: 4 }
-];
+
 
 
 
 const needAnalysisContent = (
-    <ul className="matter-list">
-      <li>Lignin forms a complex structural barrier in <strong>lignocellulosic biomass</strong>.</li>
-      <li><strong>Lignin removal</strong> depends on interacting variables such as temperature, reaction time, <strong>liquid-to-solid ratio (LSR)</strong>, <strong>HBD:HBA ratio</strong>, biomass composition, and solvent properties.</li>
-      <li>Identifying suitable conditions through repeated laboratory experiments is time-consuming and resource-intensive.</li>
-      <li>Conventional machine-learning approaches do not explicitly represent the continuous evolution of chemical processes.</li>
-      <li>Scientific prediction also requires interpretability and reliable <strong>blind-test evaluation</strong> on unseen observations.</li>
-    </ul>
-  );
-  
-  const innovationContent = (
-    <ul className="matter-list">
-      <li>A <strong>Deep Learning</strong> framework is used to learn nonlinear relationships between experimental inputs and lignin removal efficiency.</li>
-      <li><strong>Neural ODE</strong> provides a continuous-depth representation that is conceptually aligned with the continuous evolution of chemical processes.</li>
-      <li>The framework compares <strong>DNN</strong>, <strong>TabNet</strong>, <strong>FT-Transformer</strong>, and NODE approaches with established machine-learning benchmarks.</li>
-      <li><strong>Optuna</strong> is used for hyperparameter optimization.</li>
-      <li><strong>SHAP</strong> is integrated to quantify feature contributions and interpret model predictions.</li>
-    </ul>
-  );
-  
-  const findingsContent = (
-    <ul className="matter-list">
-      <li><strong>Neural ODE</strong> achieved a reported independent blind-test R² of 0.8726 and MAE of 0.0504.</li>
-      <li><strong>SHAP</strong> analysis identified <strong>HBD-pKa/pKb</strong> as the most influential reported descriptor.</li>
-      <li>The engineered interaction <strong>LSR × log R₀</strong> was identified as an important factor.</li>
-      <li>Independent <strong>blind-test evaluation</strong> was used to assess generalization to unseen observations.</li>
-      <li>Approximately 10% <strong>Gaussian synthetic-data augmentation</strong> reduced rather than improved blind-test performance.</li>
-    </ul>
-  );
+  <ul className="matter-list">
+    <li>Lignin is the tough part of plant biomass. It makes it hard to turn biomass into <strong>biofuels and chemicals</strong>.</li>
+    <li><strong>Lignin removal</strong> depends on many linked factors: temperature, reaction time, <strong>liquid-to-solid ratio (LSR)</strong>, <strong>HBD:HBA ratio</strong>, biomass type, and solvent properties.</li>
+    <li>Finding the best conditions by repeating lab experiments takes a lot of time and money.</li>
+    <li>Earlier studies mostly used <strong>traditional machine learning</strong>. Newer deep learning models for tabular data were rarely tested on this problem.</li>
+  </ul>
+);
+
+const innovationContent = (
+  <ul className="matter-list">
+    <li>Four deep learning models (<strong>DNN</strong>, <strong>TabNet</strong>, <strong>FT-Transformer</strong>, and <strong>NODE</strong>) are compared using the same data and the same rules.</li>
+    <li><strong>NODE</strong> learns tree-like decision rules, which suits small tables of lab data.</li>
+    <li><strong>Optuna</strong> tunes the model settings, and the five best models are averaged for steadier predictions.</li>
+    <li>Blind-test data is kept apart from training, so the scores are not inflated.</li>
+    <li><strong>SHAP</strong> shows how much each input contributes to a prediction.</li>
+  </ul>
+);
+
+const findingsContent = (
+  <ul className="matter-list">
+    <li><strong>NODE</strong> gave the best blind-test result: R² of 0.8726 and MAE of 0.0504.</li>
+    <li>This is higher than the published <strong>XGBoost</strong> result (R² of 0.8034) on the same dataset.</li>
+    <li><strong>SHAP</strong> found <strong>HBD-pKa/pKb</strong> (acidity/basicity of the hydrogen bond donor) to be the most influential descriptor.</li>
+    <li>The process severity term <strong>LSR × log R₀</strong> and the biomass composition also had a strong effect.</li>
+    <li>DNN also did well, while TabNet and FT-Transformer scored lower, probably because the dataset is small.</li>
+  </ul>
+);
 
 
 const workflow = [
@@ -106,8 +99,8 @@ const techStack = [
 const projectPhases = [
   {
     phase: "Phase I",
+    months: "Months 1\u20133",
     name: "Identification & Formulation",
-    months: "Months 1–3",
     status: "Completed",
     activities: [
       { name: "Literature Survey & Requirement Gathering", start: 0, end: 2 },
@@ -116,8 +109,8 @@ const projectPhases = [
   },
   {
     phase: "Phase II",
+    months: "Months 4\u20136",
     name: "Data Engineering",
-    months: "Months 4–6",
     status: "Completed",
     activities: [
       { name: "Data Collection, Cleaning, and Migration", start: 0, end: 2 },
@@ -126,8 +119,8 @@ const projectPhases = [
   },
   {
     phase: "Phase III",
+    months: "Months 7\u201310",
     name: "Deep Learning Development",
-    months: "Months 7–10",
     status: "Completed",
     activities: [
       { name: "Architecture Design (Neural Network/TabNet)", start: 5, end: 7 },
@@ -136,8 +129,8 @@ const projectPhases = [
   },
   {
     phase: "Phase IV",
+    months: "Months 10\u201311",
     name: "XAI & Refinement",
-    months: "Months 10–11",
     status: "Completed",
     activities: [
       { name: "Hyperparameter Tuning & Optimization", start: 7, end: 9 },
@@ -146,8 +139,8 @@ const projectPhases = [
   },
   {
     phase: "Phase V",
+    months: "Months 11\u201312",
     name: "Evaluation",
-    months: "Months 11–12",
     status: "Completed",
     activities: [
       { name: "Results Evaluation & Comparative Analysis", start: 8, end: 11 },
@@ -156,15 +149,21 @@ const projectPhases = [
   },
   {
     phase: "Phase VI",
+    months: "Months 9\u201312",
     name: "Documentation",
-    months: "Months 9–12",
     status: "Completed",
     activities: [
-      { name: "Interim Report and Mid-term Evaluation", start: 11, end: 12, status: "Completed" },
-      { name: "Final Report Compilation & Final Presentation", start: 11, end: 12, status: "Completed" }
+      { name: "Interim Report and Mid-term Evaluation", start: 11, end: 12 },
+      { name: "Final Report Compilation & Final Presentation", start: 11, end: 12 }
     ]
   }
 ];
+
+const completedPhases = projectPhases.filter(p => p.status === "Completed").length;
+const phasesStatusText =
+  completedPhases === projectPhases.length
+    ? `All ${projectPhases.length} Phases Completed`
+    : `${completedPhases} Complete, ${projectPhases.length - completedPhases} In Progress`;
 
 const faculty = [
   { name: 'Dr. Sumit Bansal', role: 'Assistant Professor' },
@@ -191,7 +190,7 @@ const researchTeam = [
     name: 'Krish Gupta',
     role: 'Research Team Member',
     email: 'kgupta60_be24@thapar.edu',
-    image: null
+    image: '/team/krish-gupta.png'
   },
   {
     name: 'Lavkush Vashistha',
@@ -201,235 +200,87 @@ const researchTeam = [
   }
 ];
 
+const influentialInputs = [
+  { rank: 1, name: 'HBD-pKa/pKb',    group: 'Solvent',           note: 'How acidic or basic the hydrogen-bond donor chemical is.' },
+  { rank: 2, name: 'LSR × log R₀',   group: 'Process',           note: 'How much solvent is used, combined with how harsh the treatment is.' },
+  { rank: 3, name: 'Cellulose %',    group: 'Biomass',           note: 'How much cellulose the raw biomass contains.' },
+  { rank: 4, name: 'log R₀',         group: 'Process',           note: 'One number that combines temperature and time into treatment harshness.' },
+  { rank: 5, name: 'Ratio × log R₀', group: 'Solvent + Process', note: 'The HBD : HBA mixing ratio combined with treatment harshness.' },
+];
+
 const ExplainableAISection = () => {
-  const [activeTab, setActiveTab] = useState('global');
-  const [depFeature, setDepFeature] = useState('HBD-pKa/pKb');
-
   return (
-    <section className="sec-light py-20">
+    <section className="sec-light py-20 shap-section">
       <div className="about-container">
-        <span className="section-eyebrow">From Prediction to Explanation</span>
-        <h2 className="section-title">Explainable AI with SHAP</h2>
-        <p className="section-subtitle">Understand not only what the model predicts, but which variables contribute to the prediction.</p>
+        <h2 className="section-title">Explainable AI USING SHAP</h2>
+        <p className="section-subtitle">
+          SHAP is a method that shows how much each input pushed the model's prediction up or down.
+          This tells us what the model relies on, not just what it predicts.
+        </p>
 
-        <div className="shap-tabs-container">
-          <div className="shap-tabs">
-            {['global', 'local', 'interaction', 'cross'].map(tab => (
-              <button
-                key={tab}
-                className={`shap-tab ${activeTab === tab ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab)}
+        <motion.div
+          className="shap-panel"
+          initial={{opacity:0, y:20}}
+          whileInView={{opacity:1, y:0}}
+          viewport={{once:true}}
+        >
+          <div className="sp-header">
+            <h3>What Drives Lignin Removal?</h3>
+            <p>The inputs the model relied on most, as found in our SHAP analysis.</p>
+          </div>
+
+          <ol className="inf-list">
+            {influentialInputs.map((f, i) => (
+              <motion.li
+                key={f.name}
+                className="inf-row"
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                whileHover={{ x: 8, transition: { duration: 0.2 } }}
               >
-                {tab === 'global' && 'Global'}
-                {tab === 'local' && 'Local'}
-                {tab === 'interaction' && 'Interactions'}
-                {tab === 'cross' && 'Cross-Method'}
-              </button>
+                <span className="inf-rank">{f.rank}</span>
+                <div className="inf-main">
+                  <div className="inf-name">{f.name}</div>
+                  <div className="inf-note">{f.note}</div>
+                </div>
+                <span className="inf-group">{f.group}</span>
+              </motion.li>
             ))}
-          </div>
-        </div>
-
-        <div className="shap-content-area">
-          {activeTab === 'global' && (
-            <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="shap-panel">
-              <div className="sp-header">
-                <h3>Global Feature Importance</h3>
-                <p>Which variables contribute most strongly across model predictions?</p>
-              </div>
-              <div className="sp-body">
-                 <div className="global-row highlight">
-                   <div className="gr-label">HBD-pKa/pKb <span className="gr-rank">Rank 1</span></div>
-                   <div className="gr-bar-track"><motion.div className="gr-bar-fill" initial={{width:0}} animate={{width:'100%'}} transition={{duration:1}} /></div>
-                 </div>
-                 <div className="global-row highlight-sub">
-                   <div className="gr-label">LSR × log R₀ <span className="gr-rank">Rank 2</span></div>
-                   <div className="gr-bar-track"><motion.div className="gr-bar-fill" initial={{width:0}} animate={{width:'80%'}} transition={{duration:1, delay: 0.1}} /></div>
-                 </div>
-                 <div className="global-row">
-                   <div className="gr-label">Temperature <span className="gr-rank">Rank 3</span></div>
-                   <div className="gr-bar-track"><motion.div className="gr-bar-fill" initial={{width:0}} animate={{width:'50%'}} transition={{duration:1, delay: 0.2}} /></div>
-                 </div>
-                 <div className="global-row">
-                   <div className="gr-label">Reaction Time <span className="gr-rank">Rank 4</span></div>
-                   <div className="gr-bar-track"><motion.div className="gr-bar-fill" initial={{width:0}} animate={{width:'35%'}} transition={{duration:1, delay: 0.3}} /></div>
-                 </div>
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'local' && (
-            <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="shap-panel">
-              <div className="sp-header">
-                <h3>Local Prediction Explanation</h3>
-                <p>Individual prediction breakdown mapping feature forces.</p>
-              </div>
-              <div className="sp-body">
-                 <div className="local-selector">
-                   <select className="ls-select"><option>Sample Experiment #42</option></select>
-                   <span className="ls-note">Select experiment to view theoretical contribution paths</span>
-                 </div>
-                 
-                 <div className="waterfall-container">
-                   <div className="wf-items">
-                      
-                      {/* Base Value */}
-                      <div className="wf-item base-item">
-                         <div className="wf-item-lbl">Base Value</div>
-                         <div className="wf-item-track">
-                            <div className="wf-anchor-line" style={{left: '30%'}}></div>
-                            <div className="wf-val-tag base-tag" style={{left: '30%'}}>E[f(x)]</div>
-                         </div>
-                      </div>
-
-                      {/* HBD-pKa/pKb */}
-                      <div className="wf-item">
-                         <div className="wf-item-lbl">HBD-pKa/pKb</div>
-                         <div className="wf-item-track">
-                            <div className="wf-anchor-line" style={{left: '30%', borderStyle: 'dashed'}}></div>
-                            <motion.div className="wf-bar pos-bar" initial={{width:0}} animate={{width:'30%'}} transition={{duration:1, delay:0.1}} style={{left: '30%'}}>
-                              <span className="wf-bar-text">↑ Increases Output</span>
-                            </motion.div>
-                            <div className="wf-anchor-line" style={{left: '60%'}}></div>
-                         </div>
-                      </div>
-
-                      {/* LSR x log R0 */}
-                      <div className="wf-item">
-                         <div className="wf-item-lbl">LSR × log R₀</div>
-                         <div className="wf-item-track">
-                            <div className="wf-anchor-line" style={{left: '60%', borderStyle: 'dashed'}}></div>
-                            <motion.div className="wf-bar neg-bar" initial={{width:0}} animate={{width:'15%'}} transition={{duration:1, delay:0.3}} style={{right: '40%'}}>
-                              <span className="wf-bar-text">↓ Decreases</span>
-                            </motion.div>
-                            <div className="wf-anchor-line" style={{left: '45%'}}></div>
-                         </div>
-                      </div>
-
-                      {/* Temperature */}
-                      <div className="wf-item">
-                         <div className="wf-item-lbl">Temperature</div>
-                         <div className="wf-item-track">
-                            <div className="wf-anchor-line" style={{left: '45%', borderStyle: 'dashed'}}></div>
-                            <motion.div className="wf-bar pos-bar" initial={{width:0}} animate={{width:'20%'}} transition={{duration:1, delay:0.5}} style={{left: '45%'}}>
-                              <span className="wf-bar-text">↑ Increases</span>
-                            </motion.div>
-                            <div className="wf-anchor-line final-line" style={{left: '65%'}}></div>
-                         </div>
-                      </div>
-
-                      {/* Final Prediction */}
-                      <div className="wf-item final-item">
-                         <div className="wf-item-lbl">Final Prediction</div>
-                         <div className="wf-item-track">
-                            <div className="wf-anchor-line final-line" style={{left: '65%'}}></div>
-                            <div className="wf-val-tag final-tag" style={{left: '65%'}}>f(x)</div>
-                         </div>
-                      </div>
-
-                   </div>
-                 </div>
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'interaction' && (
-            <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="shap-panel">
-              <div className="sp-header">
-                <h3>Feature Dependence</h3>
-                <p>Explore how an influential feature changes the model prediction.</p>
-              </div>
-              <div className="sp-body">
-                 <div className="local-selector" style={{marginBottom: '3rem'}}>
-                   <select className="ls-select" value={depFeature} onChange={(e)=>setDepFeature(e.target.value)}>
-                     <option>HBD-pKa/pKb</option>
-                     <option>LSR × log R₀</option>
-                   </select>
-                 </div>
-                 <div className="interaction-plot">
-                    <div className="plot-area">
-                       <svg viewBox="0 0 400 200" className="plot-svg">
-                          {depFeature === 'HBD-pKa/pKb' ? (
-                            <motion.path d="M 50,150 Q 150,150 200,100 T 350,50" fill="none" stroke="var(--soft-emerald)" strokeWidth="4" strokeLinecap="round" initial={{pathLength:0}} animate={{pathLength:1}} transition={{duration:1.5}}/>
-                          ) : (
-                            <motion.path d="M 50,50 Q 200,80 350,150" fill="none" stroke="var(--forest-green)" strokeWidth="4" strokeLinecap="round" initial={{pathLength:0}} animate={{pathLength:1}} transition={{duration:1.5}}/>
-                          )}
-                       </svg>
-                       <div className="plot-x-axis">{depFeature} Value</div>
-                       <div className="plot-y-axis">SHAP Contribution</div>
-                    </div>
-                 </div>
-                 <p className="plot-caption">SHAP dependence analysis helps visualize nonlinear relationships between feature values and their contribution to model predictions.</p>
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'cross' && (
-            <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="shap-panel">
-              <div className="sp-header">
-                <h3>Cross-Method Feature Validation</h3>
-                <p>Comparing feature importance identified using SHAP and permutation importance.</p>
-              </div>
-              <div className="sp-body">
-                 <div className="cross-legend">
-                   <span className="cl-item"><span className="cl-color shap-color"></span> SHAP Importance</span>
-                   <span className="cl-item"><span className="cl-color perm-color"></span> Permutation Importance</span>
-                 </div>
-                 <div className="cross-chart">
-                    <div className="cross-row highlight">
-                      <div className="cr-label">HBD-pKa/pKb</div>
-                      <div className="cr-bars">
-                        <motion.div className="cr-bar shap-bar" initial={{width:0}} animate={{width:'100%'}} transition={{duration:1}} />
-                        <motion.div className="cr-bar perm-bar" initial={{width:0}} animate={{width:'95%'}} transition={{duration:1, delay:0.2}} />
-                      </div>
-                    </div>
-                    <div className="cross-row">
-                      <div className="cr-label">LSR × log R₀</div>
-                      <div className="cr-bars">
-                        <motion.div className="cr-bar shap-bar" initial={{width:0}} animate={{width:'80%'}} transition={{duration:1}} />
-                        <motion.div className="cr-bar perm-bar" initial={{width:0}} animate={{width:'75%'}} transition={{duration:1, delay:0.2}} />
-                      </div>
-                    </div>
-                    <div className="cross-row">
-                      <div className="cr-label">Temperature</div>
-                      <div className="cr-bars">
-                        <motion.div className="cr-bar shap-bar" initial={{width:0}} animate={{width:'50%'}} transition={{duration:1}} />
-                        <motion.div className="cr-bar perm-bar" initial={{width:0}} animate={{width:'55%'}} transition={{duration:1, delay:0.2}} />
-                      </div>
-                    </div>
-                 </div>
-                 <p className="plot-caption">Agreement between SHAP and permutation importance provides additional support for the relevance of the selected feature rankings.</p>
-              </div>
-            </motion.div>
-          )}
-        </div>
-
-        <div className="learned-section">
-           <h3 className="learned-title">What the Model Learned</h3>
-           <div className="learned-grid">
-              <motion.div className="learned-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}}>
-                 <div className="lc-header">
-                   <h4>HBD-pKa/pKb</h4>
-                   <span className="lc-badge">Dominant Reported Descriptor</span>
-                 </div>
-                 <p>HBD-pKa/pKb was identified as the most influential descriptor in the reported SHAP analysis, showing a strong primary association with the predicted lignin removal efficiency.</p>
-              </motion.div>
-              <motion.div className="learned-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay: 0.2}}>
-                 <div className="lc-header">
-                   <h4>LSR × log R₀</h4>
-                   <span className="lc-badge">Important Engineered Interaction</span>
-                 </div>
-                 <p>This engineered interaction connects liquid-to-solid ratio with pretreatment severity, and was identified as an important contributing factor in the reported analysis.</p>
-              </motion.div>
-           </div>
-        </div>
-
-        <motion.div className="research-disclaimer" initial={{opacity:0}} whileInView={{opacity:1}} viewport={{once:true}}>
-          <div className="rd-icon"><FileText size={20} /></div>
-          <div className="rd-text">
-            <strong>Research Note:</strong> SHAP provides feature-level explanations of model predictions but does not by itself establish a complete chemical mechanism.
-          </div>
+          </ol>
         </motion.div>
 
+        <div className="learned-section">
+          <h3 className="learned-title">What the Model Learned</h3>
+          <div className="learned-grid">
+            <motion.div className="learned-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}}>
+              <div className="lc-header">
+                <h4>HBD-pKa/pKb</h4>
+                <span className="lc-badge">Most Influential Input</span>
+              </div>
+              <p>
+                The HBD (hydrogen bond donor) is one of the two chemicals that make up the solvent.
+                pKa/pKb tells us how acidic or basic that chemical is. In simple words, it affects how
+                well the solvent can loosen lignin and pull it out of the biomass. The model depended
+                on this input more than any other, so choosing the right donor chemical matters a lot.
+              </p>
+            </motion.div>
+
+            <motion.div className="learned-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.2}}>
+              <div className="lc-header">
+                <h4>LSR × log R₀</h4>
+                <span className="lc-badge">Key Combined Input</span>
+              </div>
+              <p>
+                LSR is the liquid-to-solid ratio, meaning how much solvent is used for each unit of
+                biomass. log R₀ is a "severity" score that combines temperature and time into a single
+                number showing how harsh the treatment is. Multiplying them lets the model see how the
+                amount of solvent and the strength of the treatment work together.
+              </p>
+            </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -502,22 +353,13 @@ export default function About() {
 
         {/* Main Content Area */}
         <div className="about-container hero-content-premium">
-          <motion.span 
-            className="section-eyebrow-premium" 
-            initial={{opacity:0, y:10}} 
-            animate={{opacity:1, y:0}}
-            transition={{duration: 0.6, delay: 0.1}}
-          >
-            PROJECT GENESIS
-          </motion.span>
-          
           <motion.h1 
             className="hero-title-premium" 
             initial={{opacity:0, y:15}} 
             animate={{opacity:1, y:0}} 
             transition={{duration: 0.6, delay: 0.2}}
           >
-            Decoding Biomass <br/><span className="continuous-highlight">with Continuous AI</span>
+           Predicting Lignin Removal <br/><span className="continuous-highlight">with Explainable Deep Learning</span>
           </motion.h1>
           
           <motion.p 
@@ -526,7 +368,7 @@ export default function About() {
             animate={{opacity:1, y:0}} 
             transition={{duration: 0.6, delay: 0.3}}
           >
-            A research platform combining experimental biomass-fractionation data, deep learning, Neural Oblivious Decision Ensembles (NODE), and explainable AI to support computational screening of lignin removal conditions.
+          A research platform that compares deep learning models, including NODE, to predict how much lignin is removed from biomass by deep eutectic solvents. SHAP analysis shows which inputs drive each result.
           </motion.p>
           
           <motion.div 
@@ -551,10 +393,6 @@ export default function About() {
               <span className="h-metric-val"><CountUp end={0.0504} decimals={4} /></span>
               <span className="h-metric-lbl">Blind-Test MAE</span>
             </div>
-            <div className="h-metric-premium protocol-metric">
-              <span className="h-metric-val" style={{fontSize: "1.5rem", marginTop: "1rem"}}>ZERO-LEAKAGE</span>
-              <span className="h-metric-lbl">Validation Protocol</span>
-            </div>
           </motion.div>
 
           <motion.div 
@@ -571,26 +409,11 @@ export default function About() {
         </div>
       </section>
 
-      {/* 2. RESEARCH AT A GLANCE */}
-      <section className="sec-light py-20" id="methodology">
-        <div className="about-container">
-          <span className="section-eyebrow">The Research</span>
-          <h2 className="section-title">From Experimental Data to Explainable AI</h2>
-          <p className="section-subtitle">A computational framework designed to connect biomass fractionation data with predictive modelling and scientific interpretation.</p>
-          
-          <div className="glance-grid">
-            {glanceCards.map((c, i) => (
-              <motion.div key={i} className="glance-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay: i*0.1}}>
-                <div className="glance-val"><CountUp end={c.val} decimals={c.dec||0}/></div>
-                <div className="glance-lbl">{c.lbl}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+     
+  
 
       {/* 3. WHY THIS RESEARCH MATTERS */}
-      <section className="sec-light py-10">
+      <section className="sec-light py-20">
         <div className="about-container">
           <h2 className="section-title text-center" style={{textAlign: 'center', marginBottom: '4rem'}}>Why This Research Matters</h2>
           <div className="matters-grid">
@@ -611,49 +434,62 @@ export default function About() {
       </section>
 
       
-
-      {/* 5. WHY NODE */}
-      <section className="sec-light py-20">
+      {/* 5. ABOUT THE MODEL */}
+      <section className="sec-light py-20 node-section">
         <div className="about-container">
-          <span className="section-eyebrow">Continuous-Time Learning</span>
-          <h2 className="section-title">Why NODE?</h2>
-          <p className="section-subtitle">Investigating whether continuous-depth representations are better aligned with the continuous dynamics of chemical systems.</p>
-          
-          <div className="ode-compare">
-            <motion.div className="ode-box" initial={{opacity:0, x:-20}} whileInView={{opacity:1, x:0}} viewport={{once:true}}>
-              <h3 style={{marginBottom:'1rem', fontSize:'1.2rem', fontWeight:700}}>Traditional / Discrete Deep Learning</h3>
-              <div className="ode-svg-container">
-                <svg viewBox="0 0 100 50" style={{width:'80%', height:'100%', overflow:'visible'}}>
-                  <polyline points="0,40 25,40 25,25 50,25 50,10 100,10" fill="none" stroke="#E07A5F" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                  <circle cx="0" cy="40" r="3" fill="#E07A5F"/>
-                  <circle cx="25" cy="25" r="3" fill="#E07A5F"/>
-                  <circle cx="50" cy="10" r="3" fill="#E07A5F"/>
-                  <circle cx="100" cy="10" r="3" fill="#E07A5F"/>
-                </svg>
-              </div>
-              <p className="ode-caption">Discrete transformations provide a piecewise representation of the relationship.</p>
+          <span className="section-eyebrow">The Prediction Model</span>
+          <h2 className="section-title">How Our NODE Model Predicts Lignin Removal?</h2>
+          <p className="section-subtitle">
+            NODE was the best of the four deep learning models we tested. It reads the experiment
+            settings and predicts how much lignin the solvent will remove.
+          </p>
+
+          <div className="nm-steps">
+            <motion.div className="nm-step" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} whileHover={{ y: -8, transition: { duration: 0.25 } }}>
+              <span className="nm-step-num">1</span>
+              <h3>Inputs</h3>
+              <p>Biomass composition, solvent (HBD and HBA) properties, and process settings such as temperature, time and liquid-to-solid ratio.</p>
             </motion.div>
-            
-            <motion.div className="ode-box" style={{borderColor: 'var(--soft-emerald)'}} initial={{opacity:0, x:20}} whileInView={{opacity:1, x:0}} viewport={{once:true}}>
-              <h3 style={{marginBottom:'1rem', fontSize:'1.2rem', fontWeight:700, color: 'var(--forest-green)'}}>NODE</h3>
-              <div className="ode-svg-container" style={{background: 'rgba(105, 201, 168, 0.05)'}}>
-                <svg viewBox="0 0 100 50" style={{width:'80%', height:'100%', overflow:'visible'}}>
-                  <path d="M 0,40 C 40,40 60,10 100,10" fill="none" stroke="var(--soft-emerald)" strokeWidth="4" strokeLinecap="round"/>
-                  <circle cx="0" cy="40" r="4" fill="var(--soft-emerald)"/>
-                  <circle cx="100" cy="10" r="4" fill="var(--soft-emerald)"/>
-                </svg>
-              </div>
-              <p className="ode-caption" style={{color: 'var(--forest-green)', fontWeight: 600}}>A learned differential equation continuously evolves the latent representation.</p>
+
+            <div className="nm-arrow" aria-hidden="true">→</div>
+
+            <motion.div className="nm-step nm-step-main" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.15}} whileHover={{ y: -8, transition: { duration: 0.25 } }}>
+              <span className="nm-step-num">2</span>
+              <h3>NODE Model</h3>
+              <p>A neural network that refines the information step by step, learning how all the inputs work together.</p>
+            </motion.div>
+
+            <div className="nm-arrow" aria-hidden="true">→</div>
+
+            <motion.div className="nm-step" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.3}} whileHover={{ y: -8, transition: { duration: 0.25 } }}>
+              <span className="nm-step-num">3</span>
+              <h3>Prediction</h3>
+              <p>The expected lignin removal efficiency for that experiment.</p>
             </motion.div>
           </div>
 
-          <motion.div className="ode-explanation" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}}>
-            Lignin solubilization involves coupled reaction kinetics, solvent–biomass interactions, temperature effects, mass transfer, and process evolution. The NODE framework investigates whether continuous-depth modelling provides a suitable mathematical representation of these nonlinear relationships.
-          </motion.div>
+          <div className="nm-stats">
+            <div className="nm-stat">
+              <div className="nm-stat-value">0.8726</div>
+              <div className="nm-stat-label">Blind-test R²<br/>(NODE)</div>
+            </div>
+            <div className="nm-stat">
+              <div className="nm-stat-value">0.0504</div>
+              <div className="nm-stat-label">Mean absolute error<br/>(about 5 percentage points)</div>
+            </div>
+            <div className="nm-stat">
+              <div className="nm-stat-value">0.8034</div>
+              <div className="nm-stat-label">Published XGBoost R²<br/>(literature benchmark)</div>
+            </div>
+          </div>
+
+          {/* <motion.div className="ode-explanation" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}}>
+            Lignin removal depends on many things at the same time: the type of biomass, the solvent
+            chemistry, the temperature and the reaction time. NODE is good at learning these combined,
+            non-linear effects. It was tested on blind-test data that was never used during training.
+          </motion.div> */}
         </div>
       </section>
-
-      
 
       {/* 7. EXPLAINABLE AI */}
       <ExplainableAISection />
@@ -666,7 +502,7 @@ export default function About() {
       
 
       {/* 13. TIMELINE */}
-        <section className="sec-light py-20" style={{background: "#F7F8F5"}}>
+        <section className="sec-light py-20" style={{background: "#F7F8F5", paddingBottom: "1rem"}}>
           <div className="about-container">
             <h2 className="section-title text-center" style={{textAlign:"center", marginBottom: "1.5rem"}}>Project Timeline</h2>
             
@@ -679,7 +515,7 @@ export default function About() {
               <div style={{ width: "1px", background: "#E2E8F0" }}></div>
               <div style={{ textAlign: "center", flex: 1 }}>
                 <div style={{ fontSize: "0.8rem", color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.25rem" }}>Total Phases</div>
-                <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#0F172A" }}>6</div>
+                <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#0F172A" }}>{projectPhases.length}</div>
               </div>
               <div style={{ width: "1px", background: "#E2E8F0" }}></div>
               <div style={{ textAlign: "center", flex: 1 }}>
@@ -689,7 +525,7 @@ export default function About() {
               <div style={{ width: "1px", background: "#E2E8F0" }}></div>
               <div style={{ textAlign: "center", flex: 1 }}>
                 <div style={{ fontSize: "0.8rem", color: "#64748B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.25rem" }}>Status Overview</div>
-                <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#10B981" }}>5 Complete, 1 In Progress</div>
+                <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#10B981" }}>{phasesStatusText}</div>
               </div>
             </div>
             
@@ -748,13 +584,14 @@ export default function About() {
           </div>
         </section>
 
-      {/* 14. TEAM */}
-      <section className="sec-light py-20 relative overflow-hidden" style={{background: '#fcfcfc'}}>
-        <div className="team-bg-net"></div>
+      
+    {/* 14. TEAM */}
+      <section className="sec-dark team-dark py-20 relative overflow-hidden">
+        <div className="fr-bg"></div>
         <div className="about-container relative z-10">
           <span className="section-eyebrow text-center" style={{display:'block', textAlign:'center'}}>THE PEOPLE</span>
-          <h2 className="section-title text-center" style={{textAlign:'center', marginBottom:'1rem'}}>Our Team & Faculties</h2>
-          <p className="text-center" style={{textAlign:'center', color:'#666', marginBottom:'5rem', fontSize:'1.05rem', lineHeight:1.6}}>
+          <h2 className="section-title text-center" style={{textAlign:'center', marginBottom:'1rem'}}>Our Team <span className="amp">&amp;</span> Faculties</h2>
+          <p className="text-center team-subtitle" style={{textAlign:'center', marginBottom:'5rem', fontSize:'1.05rem', lineHeight:1.6}}>
             Computer Science and Engineering Department <br/>
             Thapar Institute of Engineering and Technology, Patiala
           </p>
@@ -770,7 +607,7 @@ export default function About() {
                    <div className="fc-badge">Faculty Mentor</div>
                    <h4 className="fc-name">Dr. Sumit Bansal</h4>
                    <p className="fc-role">Assistant Professor</p>
-                   <a href="mailto:sumit.bansal@thapar.edu" className="email-link"><Mail size={14} /> sumit.bansal@thapar.edu</a>
+                   <a href="mailto:sumitbansal@pau.edu" className="email-link"><Mail size={14} /> sumitbansal@pau.edu</a>
                </motion.div>
 
                <motion.div className="faculty-card" initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.1}}>
@@ -794,7 +631,7 @@ export default function About() {
           <div className="research-team-section">
              <div style={{textAlign:'center', marginBottom:'3rem'}}>
                <h3 className="team-section-title" style={{marginBottom:'0.5rem'}}>Research Team</h3>
-               <p style={{color:'#777', fontSize:'0.95rem'}}>Student researchers contributing to the AI-powered lignin extraction research platform.</p>
+               <p className="team-subtitle" style={{fontSize:'0.95rem'}}>Student researchers contributing to the AI-powered lignin extraction research platform.</p>
              </div>
              
              <div className="student-grid">
@@ -807,7 +644,7 @@ export default function About() {
                    viewport={{once:true}} 
                    transition={{delay: 0.2 + idx * 0.1}}
                  >
-                   <div className="sc-icon-wrapper" style={member.image ? { overflow: "hidden", padding: 0 } : {}}>
+                   <div className={"sc-icon-wrapper" + (member.image ? " has-photo" : "")} style={member.image ? { overflow: "hidden", padding: 0 } : {}}>
                      {member.image ? (
                        <img 
                          src={member.image} 
@@ -837,76 +674,6 @@ export default function About() {
           </div>
         </section>
 
-      {/* 15. FUTURE RESEARCH ROADMAP */}
-      <section className="sec-dark py-20 relative overflow-hidden">
-        <div className="fr-bg"></div>
-        <div className="about-container relative z-10">
-          <span className="section-eyebrow text-center" style={{display:'block', textAlign:'center'}}>FUTURE RESEARCH DIRECTIONS</span>
-          <h2 className="section-title text-center" style={{textAlign:'center', marginBottom:'4rem'}}>Future Research Directions</h2>
-          
-          <div className="fr-roadmap">
-            
-            {/* Central Node */}
-            <motion.div className="fr-center-node" initial={{opacity:0, scale:0.9}} whileInView={{opacity:1, scale:1}} viewport={{once:true}}>
-               <h3 className="fr-node-title">CURRENT FRAMEWORK</h3>
-               <div className="fr-node-tags">
-                 <span>Neural ODE</span>
-                 <span>SHAP</span>
-                 <span>Deep Learning</span>
-                 <span>Blind-Test Validation</span>
-               </div>
-            </motion.div>
-
-            {/* Connecting Lines */}
-            <div className="fr-lines-container">
-               <div className="fr-line fr-line-left"></div>
-               <div className="fr-line fr-line-center"></div>
-               <div className="fr-line fr-line-right"></div>
-            </div>
-
-            {/* Branch Cards */}
-            <div className="fr-branches">
-               
-               <motion.div className="fr-card" initial={{opacity:0, y:30}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.1}}>
-                 <div className="fr-diagram">
-                   <div className="frd-circle"></div><div className="frd-line"></div><div className="frd-box"></div>
-                 </div>
-                 <div className="fr-icon-wrap"><Atom size={28} strokeWidth={1.5} /></div>
-                 <div className="fr-badge">FUTURE MODEL DEVELOPMENT</div>
-                 <h3 className="fr-card-title">Physics-Informed NODE</h3>
-                 <p className="fr-card-desc">Potential integration of experimentally validated kinetics, thermodynamics, mass-transfer relationships, and conservation principles.</p>
-               </motion.div>
-
-               <motion.div className="fr-card" initial={{opacity:0, y:30}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.2}}>
-                 <div className="fr-diagram">
-                   <div className="frd-hex"></div><div className="frd-line"></div><div className="frd-net"></div>
-                 </div>
-                 <div className="fr-icon-wrap"><Share2 size={28} strokeWidth={1.5} /></div>
-                 <div className="fr-badge">MOLECULAR REPRESENTATION</div>
-                 <h3 className="fr-card-title">Graph Neural Networks</h3>
-                 <p className="fr-card-desc">Potential use of molecular graph representations to reduce dependence on manually engineered descriptors.</p>
-               </motion.div>
-
-               <motion.div className="fr-card" initial={{opacity:0, y:30}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{delay:0.3}}>
-                 <div className="fr-diagram">
-                   <div className="frd-stack"></div><div className="frd-line"></div><div className="frd-globe"></div>
-                 </div>
-                 <div className="fr-icon-wrap"><Globe size={28} strokeWidth={1.5} /></div>
-                 <div className="fr-badge">GENERALIZATION</div>
-                 <h3 className="fr-card-title">Broader Validation</h3>
-                 <p className="fr-card-desc">Future evaluation across more diverse biomass types, experimental conditions, and external datasets.</p>
-               </motion.div>
-
-            </div>
-
-            <motion.p className="fr-summary" initial={{opacity:0}} whileInView={{opacity:1}} viewport={{once:true}} transition={{delay:0.5}}>
-              Future work extends the current framework toward stronger physical constraints, richer molecular representations, and broader validation across experimental domains.
-            </motion.p>
-          </div>
-        </div>
-      </section>
-
-      
 
     </div>
   );

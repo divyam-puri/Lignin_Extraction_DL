@@ -233,8 +233,8 @@ def _predict_pipeline(
 
     # Confidence derived from model benchmark R² score
     model_r2_map = {
-        "tabnet": 0.7256,
-        "dnn": 0.8350,
+                "tabnet": 0.6038,
+        "dnn": 0.8574,
         "node": 0.8726,
         "node_augmented": 0.8335,
     }

@@ -1,6 +1,6 @@
 .materials-showcase {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 30px;
   position: relative;
@@ -32,7 +32,7 @@
   box-shadow: 0 10px 40px rgba(0,0,0,0.03);
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   z-index: 1;
-  min-height: 420px;
+  min-height: 360px;
   display: flex;
   flex-direction: column;
 }
@@ -194,6 +194,7 @@
 }
 
 .showcase-connector {
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;

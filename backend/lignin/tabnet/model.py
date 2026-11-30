@@ -188,7 +188,7 @@ def load_model(checkpoint_path: str, device: str = "cpu"):
         "n_d": 64,
         "n_a": 64,
         "n_steps": 3,
-        "blind_r2": 0.7256,
+        "blind_r2": 0.6038,
     }
 
     return model, feature_names, metadata

@@ -288,9 +288,23 @@
 }
 
 .model-card-icon {
-  font-size: 1.8rem;
-  line-height: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #E8F5E9;
+  color: #2D6A4F;
+  border: 1px solid #B7E4C7;
   margin-bottom: 4px;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.model-card-active .model-card-icon,
+.model-card-multi-active .model-card-icon {
+  background: #2D6A4F;
+  color: #FFFFFF;
+  border-color: #2D6A4F;
 }
 
 .model-card-name {
@@ -604,7 +618,14 @@
 }
 
 .result-model-icon {
-  font-size: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #E8F5E9;
+  color: #2D6A4F;
 }
 
 .result-model-accuracy {
@@ -876,6 +897,15 @@
   border-color: #79CFA9;
   color: #fff;
 }
+/* Once a prediction has run, every step looks the same */
+.ap-stage.completed .ap-chip,
+.ap-stage.completed .ap-chip.highlight,
+.ap-stage.completed .ap-chip.success {
+  background: rgba(121, 207, 169, 0.15);
+  border-color: #79CFA9;
+  color: #2E7D4F;
+  font-weight: 600;
+}
 .ap-stage.idle .ap-stage-title {
   color: #999;
 }
@@ -905,4 +935,103 @@
   .ap-connector-track.desktop-only {
     display: none;
   }
+}
+/* ===== MODEL SELECTION ANIMATION ===== */
+.model-cards-row .model-card {
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease,
+              border-color .25s ease, background .35s ease, opacity .25s ease;
+}
+
+/* Accent bar that sweeps across the top when selected */
+.model-cards-row .model-card::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2E7D4F, #79CFA9);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s cubic-bezier(.16,1,.3,1);
+}
+
+/* Selected state (single model or compare-all) */
+.model-cards-row .model-card-active,
+.model-cards-row .model-card-multi-active {
+  border-color: #2E7D4F;
+  background: linear-gradient(180deg, #F1FAF5 0%, #FFFFFF 75%);
+  box-shadow: 0 10px 28px rgba(46,125,79,.18), 0 0 0 3px rgba(121,207,169,.35);
+  transform: translateY(-4px) scale(1.02);
+  animation: modelSelectPop .5s cubic-bezier(.34,1.56,.64,1),
+             modelSelectRing .9s ease-out;
+}
+.model-cards-row .model-card-active::before,
+.model-cards-row .model-card-multi-active::before { transform: scaleX(1); }
+
+.model-cards-row .model-card-active:hover,
+.model-cards-row .model-card-multi-active:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: #2E7D4F;
+}
+
+@keyframes modelSelectPop {
+  0%   { transform: translateY(0) scale(.97); }
+  60%  { transform: translateY(-9px) scale(1.04); }
+  100% { transform: translateY(-4px) scale(1.02); }
+}
+@keyframes modelSelectRing {
+  0%   { box-shadow: 0 10px 28px rgba(46,125,79,.18), 0 0 0 0 rgba(46,125,79,.55); }
+  60%  { box-shadow: 0 10px 28px rgba(46,125,79,.18), 0 0 0 16px rgba(46,125,79,0); }
+  100% { box-shadow: 0 10px 28px rgba(46,125,79,.18), 0 0 0 3px rgba(121,207,169,.35); }
+}
+
+/* Icon bounce */
+.model-cards-row .model-card-active .model-card-icon,
+.model-cards-row .model-card-multi-active .model-card-icon {
+  animation: modelIconBounce .6s ease .1s;
+}
+@keyframes modelIconBounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-10px) rotate(-8deg); }
+  60% { transform: translateY(0) rotate(6deg); }
+  80% { transform: translateY(-3px) rotate(0); }
+}
+
+/* Accuracy bar refills */
+.model-cards-row .model-card-active .accuracy-fill,
+.model-cards-row .model-card-multi-active .accuracy-fill {
+  animation: modelBarFill .8s ease .15s both;
+}
+@keyframes modelBarFill { from { width: 0; } to { width: var(--accuracy); } }
+
+/* "Selected" pill instead of a bare tick */
+.model-cards-row .model-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  top: 10px; right: 10px;
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  background: #2E7D4F;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 600;
+  animation: modelBadgeIn .45s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes modelBadgeIn {
+  from { opacity: 0; transform: scale(.4) rotate(-20deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Fade the unselected cards so the choice stands out (single-model mode only) */
+.model-cards-row:not(.multi-mode-active):has(.model-card-active) .model-card:not(.model-card-active) {
+  opacity: .72;
+}
+.model-cards-row:not(.multi-mode-active):has(.model-card-active) .model-card:not(.model-card-active):hover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-cards-row .model-card,
+  .model-cards-row .model-card * { animation: none !important; transition: none !important; }
 }

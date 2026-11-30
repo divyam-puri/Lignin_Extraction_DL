@@ -31,7 +31,7 @@ const BenchmarkOverview = ({ selectedRuns }) => {
 
   const benchmarks = [...MODEL_OPTIONS];
   if (!benchmarks.some(m => m.id === "xgboost")) {
-    benchmarks.push({ id: "xgboost", name: "XGBoost", r2: 0.812, description: "Tree-based baseline algorithm" });
+   benchmarks.push({ id: "xgboost", name: "XGBoost (published)", r2: 0.8034, description: "Published benchmark (Zhong et al.)" });
   }
   benchmarks.sort((a, b) => Number(b.r2) - Number(a.r2));
   

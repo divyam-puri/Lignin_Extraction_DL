@@ -16,6 +16,10 @@ import {
   ArrowDownCircle,
   Check,
   Sparkles,
+  Focus,
+  Network,
+  GitBranch,
+  Atom,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
@@ -32,18 +36,20 @@ export const MODEL_OPTIONS = [
   {
     id: 'tabnet',
     name: 'TabNet',
-    accuracy: 72.6,
-    r2: '0.7256',
+    accuracy: 60.4,
+    r2: '0.6038',
     description: 'Attention-based tabular learning',
     icon: '🧠',
+    Icon: Focus,
   },
   {
     id: 'dnn',
     name: 'DNN',
-    accuracy: 83.5,
-    r2: '0.8350',
+    accuracy: 85.7,
+    r2: '0.8574',
     description: 'Deep Neural Network (MLP)',
     icon: '🔗',
+    Icon: Network,
   },
   {
     id: 'node',
@@ -52,6 +58,7 @@ export const MODEL_OPTIONS = [
     r2: '0.8726',
     description: 'Neural Oblivious Decision Ensembles',
     icon: '🌳',
+    Icon: GitBranch,
   },
   {
     id: 'node_augmented',
@@ -60,6 +67,7 @@ export const MODEL_OPTIONS = [
     r2: '0.8335',
     description: 'NODE with feature augmentation',
     icon: '⚡',
+    Icon: Atom,
   },
 ];
 
@@ -115,7 +123,7 @@ const ArchitecturePipeline = ({ formData, selectedModel, compareAllMode, isLoadi
                     <div className="ap-chip">DES: {formData?.hba}+{formData?.hbd}</div>
                   </>
                 ) : (
-                  <div className="ap-status-msg">Inputs Locked</div>
+                  <div className="ap-chip">Inputs Locked</div>
                 )}
               </div>
             </div>
@@ -675,7 +683,7 @@ export default function Predict() {
 
             {!compareAllMode && activeModel ? (
               <span className="model-selected-pill">
-                {activeModel.icon} {activeModel.name} Selected
+                <activeModel.Icon size={15} /> {activeModel.name} Selected
               </span>
             ) : !compareAllMode ? (
               <span className="model-unselected-pill">
@@ -683,7 +691,7 @@ export default function Predict() {
               </span>
             ) : (
               <span className="model-selected-pill multi">
-                ⚡ 4 Models Concurrent
+                <Zap size={15} /> 4 Models Concurrent
               </span>
             )}
           </div>
@@ -709,10 +717,13 @@ export default function Predict() {
               }}
               id={`model-${model.id}`}
             >
-              {(compareAllMode || selectedModel === model.id) && (
-                <div className="model-check"><CheckCircle2 size={14} /></div>
-              )}
-              <div className="model-card-icon">{model.icon}</div>
+             {(compareAllMode || selectedModel === model.id) && (
+  <div className="model-check">
+    <CheckCircle2 size={13} />
+    <span>{compareAllMode ? 'Included' : 'Selected'}</span>
+  </div>
+)}
+              <div className="model-card-icon"><model.Icon size={24} strokeWidth={1.8} /></div>
               <div className="model-card-name">{model.name}</div>
               <div className="model-card-desc">{model.description}</div>
               <div className="model-card-accuracy">
@@ -1053,7 +1064,7 @@ export default function Predict() {
           <div className="results-content animate-fade-in">
             {/* Model Badge */}
             <div className="result-model-badge">
-              <span className="result-model-icon">{activeModel?.icon}</span>
+              <span className="result-model-icon">{activeModel?.Icon && <activeModel.Icon size={20} />}</span>
               <span>Predicted with <strong>{activeModel?.name}</strong> Architecture</span>
               <span className="result-model-accuracy">R² {activeModel?.r2} ({activeModel?.accuracy}% Benchmark Accuracy)</span>
             </div>

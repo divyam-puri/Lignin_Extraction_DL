@@ -1,4 +1,3 @@
-
 :root {
   --nav-bg: rgba(7, 16, 12, 0.5); 
 }
@@ -1307,11 +1306,16 @@
 
 .hero-main-title {
   font-family: var(--font-serif, Georgia, serif);
-  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-size: clamp(3rem, 5vw, 4.5rem);
   line-height: 1.1;
   margin-bottom: 1.5rem;
-  font-weight: 400;
+  font-weight: 700;
   text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+/* same soft glow on the green italic line as the About page */
+.hero-main-title span:nth-child(2) { transition: text-shadow 0.3s ease; }
+.hero-section:hover .hero-main-title span:nth-child(2) {
+  text-shadow: 0 0 20px rgba(121, 214, 177, 0.3);
 }
 
 .hero-research-desc {
@@ -1702,3 +1706,109 @@
     transform: none;
   }
 }
+/* ---------- HIW FLOW CARDS ---------- */
+.hiw-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.hiw-step {
+  background: #fff;
+  border: 1px solid rgba(16, 185, 129, 0.18);
+  border-radius: 16px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.hiw-step:hover {
+  transform: translateY(-4px);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.1);
+}
+.hiw-step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.hiw-step-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: rgba(16, 185, 129, 0.1); color: #059669;
+}
+.hiw-step-num { font-family: var(--font-mono, monospace); font-size: .85rem; font-weight: 600; color: #10B981; }
+.hiw-step h3 { font-size: 1.1rem; font-weight: 600; color: #07130D; margin: 0; }
+.hiw-step p { font-size: .88rem; line-height: 1.55; color: #3d5a4b; margin: 0; }
+.hiw-step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
+.hiw-step-tags span {
+  font-size: .72rem; font-weight: 500; color: #112A1F;
+  background: #F4F7F5; border: 1px solid #E5EBE8;
+  border-radius: 999px; padding: 4px 10px;
+}
+.hiw-step-tags .is-highlight { background: rgba(16,185,129,.08); border-color: #10B981; color: #047857; font-weight: 600; }
+.hiw-step-tags em { font-style: normal; font-size: .62rem; background: #10B981; color: #fff; border-radius: 999px; padding: 1px 6px; margin-left: 6px; }
+.hiw-step-points {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;                        /* list fills the free space in the card */
+  justify-content: space-evenly;  /* spreads bullets out, so no big empty gap */
+}
+.hiw-step-points li {
+  position: relative;
+  padding-left: 16px;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: #3d5a4b;
+}
+.hiw-step-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+}
+.hiw-step-arrow { display: flex; align-items: center; justify-content: center; width: 40px; color: #10B981; }
+
+/* Keep the bullets starting at the same height in all 4 cards (desc = 4 lines) */
+@media (min-width: 1101px) {
+  .hiw-step p { min-height: calc(.88rem * 1.55 * 4); }
+}
+
+@media (max-width: 1100px) {
+  .hiw-flow { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hiw-step-arrow { display: none; }
+}
+@media (max-width: 600px) { .hiw-flow { grid-template-columns: 1fr; } }
+
+/* ================= HOME SPACING SYSTEM ================= */
+.home-page {
+  --section-y: clamp(56px, 7vw, 80px);   /* top and bottom padding for every section */
+  --heading-gap: 48px;                    /* space between a section heading and its content */
+}
+
+.hiw-light-section,
+.materials-section,
+.capabilities-section,
+.workflow-section {
+  padding-block: var(--section-y);
+}
+
+/* Pipeline header used a bigger gap than every other section */
+.hiw-light-header { margin: 0 auto var(--heading-gap); }
+.hiw-light-header h2 { margin: 0 0 .75rem; }
+
+.section-heading { margin: 0 auto var(--heading-gap); }
+
+/* Dark closing section */
+.cinematic-section { padding-block: calc(var(--section-y) * 1.4); }
+
+/* Hide the page scrollbar on the whole site (scrolling still works) */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; }

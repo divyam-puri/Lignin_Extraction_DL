@@ -4,21 +4,24 @@ import { Database, Sliders, Cpu, Activity, BarChart2, ShieldCheck, FileDigit, Ar
 import "./FrameworkPipeline.css";
 
 const STAGES = [
-  {
+     {
     id: 1,
     num: "01",
-    title: "Experimental Data",
+    title: "Data Ingestion",
     icon: Database,
-    short: "Biomass, DES, Process Conditions",
-    purpose: "Systematize chemical and process variables into a unified dataset.",
-    io: "In: Laboratory observations | Out: Raw structured data",
-    role: "Foundation for all subsequent predictive modelling.",
+    short: "Excel to MongoDB Atlas",
+    purpose: "Receive the published, experimentally measured lignin removal dataset (Zhong et al.) as an Excel file and load it into a database.",
+    io: "In: Published dataset (Excel) | Out: Records stored in MongoDB Atlas",
+    role: "Foundation of the study. No new experiments were added, and the original feature set and blind-test split were kept for a fair comparison.",
+    techs: ["Excel (.xlsx)", "Pandas", "MongoDB Atlas"],
     content: (
       <div className="fp-stage-details">
         <ul className="fp-list">
-          <li>Biomass characteristics</li>
-          <li>DES properties</li>
-          <li>Process parameters</li>
+          <li>Dataset received in Excel (.xlsx) form</li>
+          <li>Transformed and migrated into MongoDB Atlas</li>
+          <li>Biomass composition and HBD / HBA molecular descriptors</li>
+          <li>Process conditions (temperature, time, LSR)</li>
+          <li>Target: lignin removal efficiency</li>
         </ul>
         <div className="fp-visual-small"><Atom size={16}/> Biomass + Molecular Data</div>
       </div>
@@ -27,20 +30,20 @@ const STAGES = [
   {
     id: 2,
     num: "02",
-    title: "Data Engineering",
+    title: "Data Preparation",
     icon: FileDigit,
-    short: "Cleaning, Scaling, Encoding",
-    purpose: "Transform raw experimental data into a machine-learning-ready format.",
-    io: "In: Raw data | Out: Normalized feature matrix",
-    role: "Ensures model stability and prevents numerical overflow.",
-    techs: ["Python", "Pandas", "NumPy", "Scikit-learn"],
+    short: "Scaling & Missing Values",
+    purpose: "Make the collected data ready for the models without leaking any test information.",
+    io: "In: Excel dataset | Out: Scaled feature table",
+    role: "All statistics are learned from the development set only, so the blind-test set stays unseen.",
+    techs: ["Python", "Pandas", "Scikit-learn"],
     content: (
       <div className="fp-stage-details">
         <ul className="fp-list">
-          <li>Data cleaning</li>
-          <li>Missing-value handling</li>
-          <li>Feature transformation</li>
-          <li>Scaling / encoding</li>
+          <li>Data used as received (no manual cleaning)</li>
+          <li>Missing values filled using development-set statistics</li>
+          <li>RobustScaler on numerical features</li>
+          <li>Blind-test set isolated before processing</li>
         </ul>
       </div>
     )
@@ -57,13 +60,10 @@ const STAGES = [
     content: (
       <div className="fp-stage-details">
         <div className="fp-models-grid">
-          <div className="fp-model-node">XGBoost</div>
           <div className="fp-model-node">DNN</div>
           <div className="fp-model-node">TabNet</div>
           <div className="fp-model-node">FT-Transformer</div>
-          <div className="fp-model-node highlight">
-            NODE <span className="fp-focus-badge">RESEARCH FOCUS</span>
-          </div>
+          <div className="fp-model-node highlight">NODE</div>
         </div>
       </div>
     )
@@ -213,7 +213,7 @@ export default function FrameworkPipelineSection() {
   };
 
   return (
-    <section className="fp-section py-20">
+    <section className="fp-section py-20" id="methodology">
       <div className="about-container">
         <div className="fp-header text-center">
           <span className="section-eyebrow">FRAMEWORK PIPELINE</span>

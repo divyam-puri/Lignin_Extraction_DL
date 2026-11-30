@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, FlaskConical } from 'lucide-react';
+import { ArrowRight, FlaskConical, Sliders, Cpu, BarChart3 } from 'lucide-react';
 import { motion, useScroll } from 'framer-motion';
 
 // Components
@@ -17,6 +17,49 @@ const fadeUp = {
   hidden: { opacity: 0, y: 30 },
   show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100, damping: 20 } }
 };
+
+const PIPELINE_STEPS = [
+    {
+    num: '01', title: 'Experimental Inputs', Icon: Sliders,
+    desc: 'Describe your plant material, your solvent and how you want to run the reaction.',
+    points: [
+      'Biomass: cellulose, hemicellulose and lignin content, and particle size',
+      'Solvent: the HBA and HBD you choose, and their molar ratio',
+      'Process: temperature, reaction time and liquid-to-solid ratio',
+    ],
+    tags: ['Biomass', 'DES (HBA + HBD)', 'Temperature', 'Reaction time', 'Liquid-to-solid ratio', 'HBD:HBA ratio'],
+  },
+  {
+    num: '02', title: 'AI Prediction Engine', Icon: Cpu,
+    desc: 'Deep learning models learn how these inputs affect lignin removal. In our study, NODE gave the best blind-test result.',
+    points: [
+      'DNN is a standard deep neural network; TabNet picks important features step by step',
+      'NODE learns tree-like decision rules with a neural network (blind-test R² 0.8726)',
+      'NODE Augmented is NODE trained with about 10% extra synthetic data (R² 0.8335)',
+    ],
+    tags: ['DNN', 'TabNet', 'NODE', 'NODE Augmented'],
+  },
+  {
+    num: '03', title: 'Explainable Results', Icon: BarChart3,
+    desc: 'You get the predicted lignin removal, the best reaction time and a yield-vs-time curve.',
+    points: [
+      'Predicted lignin removal efficiency (%)',
+      'Best reaction time from the yield-vs-time curve',
+      'SHAP analysis shows which inputs matter most: HBD-pKa/pKb, LSR × LogR₀ and cellulose %',
+    ],
+    tags: ['Lignin removal %', 'Best time', 'Yield curve', 'SHAP'],
+  },
+  {
+    num: '04', title: 'Physical Validation', Icon: FlaskConical,
+    desc: 'Take the most promising conditions to the lab. Fewer trial-and-error runs.',
+    points: [
+      'Tested on blind-test data never used for training or model selection',
+      'NODE: R² 0.8726 and MAE 0.0504 (about 5 percentage points)',
+      'Predictions guide which conditions to test first; they do not replace lab experiments',
+    ],
+    tags: ['Promising conditions', 'Blind test', 'Lab trials'],
+  },
+];
 
 
 export default function Home() {
@@ -66,17 +109,9 @@ export default function Home() {
           </svg>
         </div>
 
-        <main className="hero-content-centered" style={{ position: 'relative', zIndex: 10, width: '100%', maxWidth: '900px', padding: '0 24px', textAlign: 'center' }}>
+        <main className="hero-content-centered" style={{ position: 'relative', zIndex: 10, width: '100%', maxWidth: '1100px', padding: '0 24px', textAlign: 'center' }}>
           
-          <motion.div 
-            className="hero-research-badge"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-          >
-            <FlaskConical size={14} className="badge-icon" />
-            <span>AI + BIOTECHNOLOGY RESEARCH</span>
-          </motion.div>
+      
 
           <motion.h1 
             className="hero-main-title"
@@ -84,8 +119,8 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
           >
-            <span style={{ display: 'block', color: '#F7F8F2' }}>Decoding Biomass</span>
-            <span style={{ display: 'block', color: '#79D6B1', fontStyle: 'italic' }}>with Continuous AI</span>
+            <span style={{ display: 'block', color: '#F7F8F2' }}>Predicting Lignin Removal</span>
+            <span style={{ display: 'block', color: '#79D6B1', fontStyle: 'italic' }}>with Explainable Deep Learning</span>
           </motion.h1>
 
           <motion.p 
@@ -94,7 +129,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
           >
-            An AI-assisted framework for learning the complex relationships between biomass characteristics, Deep Eutectic Solvents, and process conditions to predict lignin removal efficiency.
+           This platform uses deep learning models trained on published experimental data to predict how much lignin a deep eutectic solvent (DES) removes from biomass. NODE, our best model, reaches a blind-test R² of 0.8726, and SHAP analysis shows which inputs drive the prediction.
           </motion.p>
 
           <motion.div
@@ -103,7 +138,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
           >
-            <div className="hero-tech-stack">Deep Learning &middot; Neural ODE &middot; Explainable AI</div>
+            <div className="hero-tech-stack">Deep Tabular Learning &middot; NODE &middot; SHAP Explainability</div>
             <div className="hero-decision-support">Computational screening and decision support for subsequent experimental validation.</div>
           </motion.div>
 
@@ -142,119 +177,41 @@ export default function Home() {
             <p className="hiw-light-subtitle">Transform biomass, DES, and process conditions into explainable lignin-removal predictions.</p>
           </motion.div>
 
-          <div className="hiw-light-pipeline">
-            {/* The single elegant connecting line */}
-            <div className="hiw-light-track">
-               <motion.div 
-                 className="hiw-light-progress"
-                 initial={{ width: "0%" }}
-                 whileInView={{ width: "100%" }}
-                 viewport={{ once: true, margin: "-100px" }}
-                 transition={{ duration: 1.5, ease: "easeInOut" }}
-               />
-            </div>
-
-            {/* STAGE 1 */}
-            <motion.div 
-              className="hiw-light-stage"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: 0.1 }}
-            >
-              <div className="hiw-light-number">01</div>
-              <h3>Experimental Inputs</h3>
-              <div className="hiw-light-chips">
-                <span>Biomass</span>
-                <span>DES</span>
-                <span>Temperature</span>
-                <span>Reaction Time</span>
-                <span>Liquid-to-Solid Ratio</span>
-                <span>HBD:HBA Ratio</span>
-              </div>
-              <div className="hiw-light-hover">
-                Defines the physical boundaries of the extraction scenario.
-              </div>
-            </motion.div>
-
-            {/* STAGE 2 */}
-            <motion.div 
-              className="hiw-light-stage"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: 0.4 }}
-            >
-              <div className="hiw-light-number">02</div>
-              <h3>AI Prediction Engine</h3>
-              <div className="hiw-light-models">
-                <span>DNN</span>
-                <span>TabNet</span>
-                <span>NODE Augmented</span>
-                <span className="hiw-light-highlight">NODE <span className="highlight-tag">Research Focus</span></span>
-              </div>
-              
-              {/* Miniature NN animation */}
-              <div className="hiw-mini-nn">
-                <div className="mn-node m1"></div><div className="mn-node m2"></div><div className="mn-node m3"></div>
-                <svg className="mn-lines"><line x1="8" y1="8" x2="32" y2="20"/><line x1="8" y1="32" x2="32" y2="20"/></svg>
-              </div>
-
-              <div className="hiw-light-hover">
-                Learns complex non-linear mappings across the unified dataset.
-              </div>
-            </motion.div>
-
-            {/* STAGE 3 */}
-            <motion.div 
-              className="hiw-light-stage"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: 0.7 }}
-            >
-              <div className="hiw-light-number">03</div>
-              <h3>Explainable Results</h3>
-              <div className="hiw-light-results">
-                <div className="hl-pred">Lignin Removal Prediction</div>
-                
-                <div className="hl-shap-viz">
-                  <div className="hl-shap-label">SHAP Feature Impact</div>
-                  <div className="hl-shap-bar-container">
-                     <div className="hl-shap-bar b1" style={{width: '70%'}}></div>
-                     <div className="hl-shap-bar b2" style={{width: '40%'}}></div>
-                     <div className="hl-shap-bar b3" style={{width: '25%'}}></div>
-                  </div>
-                </div>
-              </div>
-              <div className="hiw-light-hover">
-                Provides mechanistic interpretability of the AI's internal logic.
-              </div>
-            </motion.div>
-
-            {/* STAGE 4 */}
-            <motion.div 
-              className="hiw-light-stage"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: 1.0 }}
-            >
-              <div className="hiw-light-number">04</div>
-              <h3>Physical Validation</h3>
-              <div className="hiw-light-validation">
-                <div className="hl-val-box">Promising Conditions</div>
-                <div className="hl-val-arrow">↓</div>
-                <div className="hl-val-box hl-val-strong">
-                   <FlaskConical size={16} className="hl-flask" />
-                   Experimental Validation
-                </div>
-              </div>
-              <div className="hiw-light-hover">
-                Guides focused laboratory trials, reducing trial-and-error.
-              </div>
-            </motion.div>
-          </div>
+          <div className="hiw-flow">
+  {PIPELINE_STEPS.map((s, i) => (
+    <React.Fragment key={s.num}>
+      <motion.div
+        className="hiw-step"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-50px' }}
+        transition={{ delay: i * 0.15 }}
+      >
+        <div className="hiw-step-top">
+          <span className="hiw-step-icon"><s.Icon size={20} /></span>
+          <span className="hiw-step-num">{s.num}</span>
+        </div>
+        <h3>{s.title}</h3>
+        <p>{s.desc}</p>
+{s.points && (
+  <ul className="hiw-step-points">
+    {s.points.map((p) => <li key={p}>{p}</li>)}
+  </ul>
+)}
+<div className="hiw-step-tags">
+          {s.tags.map((t) => (
+            <span key={t} className={s.highlight === t ? 'is-highlight' : ''}>
+              {t}{s.highlight === t && <em>Research focus</em>}
+            </span>
+          ))}
+        </div>
+      </motion.div>
+      {i < PIPELINE_STEPS.length - 1 && (
+        <div className="hiw-step-arrow" aria-hidden="true"><ArrowRight size={18} /></div>
+      )}
+    </React.Fragment>
+  ))}
+</div>
         </div>
       </section>
 
@@ -268,7 +225,7 @@ export default function Home() {
             variants={fadeUp}
           >
             <div className="section-heading">
-              <span className="section-tag font-mono">DATABASE</span>
+              {/* <span className="section-tag font-mono">DATABASE</span> */}
               <h2>Supported Feedstocks & Solvents</h2>
               <p>Predict lignin yield across a wide range of biomass sources and green solvents</p>
             </div>
@@ -429,7 +386,7 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.9, ease: "easeOut" }}
           >
-            Lignin removal is shaped by interacting biomass, solvent, and process variables. Our framework connects those observations with Deep Learning, Neural ODEs, and Explainable AI to support computational screening and experimental validation.
+            Lignin removal is shaped by interacting biomass, solvent, and process variables. Our framework connects those observations with Deep Tabular Learning (including NODE) and SHAP-based Explainable AI to support computational screening and experimental validation.
           </motion.p>
 
           <motion.div

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';   // useState is no longer needed
 import {
   AreaChart,
   Area,
@@ -25,7 +25,6 @@ import {
   Activity,
   PieChart as PieIcon,
   Compass,
-  Maximize2,
   Sparkles,
 } from 'lucide-react';
 import { convertTempToCelsius } from '../../utils/tempConverter';
@@ -45,7 +44,7 @@ export default function PredictionChartsSuite({
   formData = {},
   options = {},
 }) {
-  const [activeTab, setActiveTab] = useState('overview');
+  
 
   // 1. Kinetic Dissolution Yield vs Reaction Time Series Data
   const yieldData = useMemo(() => {
@@ -131,43 +130,9 @@ export default function PredictionChartsSuite({
             </p>
           </div>
         </div>
-
-        <div className="charts-tab-pills">
-          <button
-            className={`chart-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
-            onClick={() => setActiveTab('overview')}
-          >
-            <Maximize2 size={14} /> Comprehensive Dashboard
-          </button>
-          <button
-            className={`chart-tab-btn ${activeTab === 'kinetic' ? 'active' : ''}`}
-            onClick={() => setActiveTab('kinetic')}
-          >
-            <TrendingUp size={14} /> Kinetic Curve
-          </button>
-          <button
-            className={`chart-tab-btn ${activeTab === 'rate' ? 'active' : ''}`}
-            onClick={() => setActiveTab('rate')}
-          >
-            <Activity size={14} /> Extraction Velocity (dY/dt)
-          </button>
-          <button
-            className={`chart-tab-btn ${activeTab === 'composition' ? 'active' : ''}`}
-            onClick={() => setActiveTab('composition')}
-          >
-            <PieIcon size={14} /> Biomass Fractions
-          </button>
-          <button
-            className={`chart-tab-btn ${activeTab === 'radar' ? 'active' : ''}`}
-            onClick={() => setActiveTab('radar')}
-          >
-            <Compass size={14} /> Process Envelope
-          </button>
-        </div>
       </div>
 
       {/* ── Tab View 1: Comprehensive Dashboard (Grid of 4 Core Charts) ── */}
-      {activeTab === 'overview' && (
         <div className="charts-overview-grid">
           {/* Main Kinetic Yield Curve */}
           <div className="chart-card-box full-width">
@@ -325,188 +290,7 @@ export default function PredictionChartsSuite({
             </div>
           </div>
         </div>
-      )}
-
-      {/* ── Tab View 2: Detailed Kinetic Curve ──────────────────────────── */}
-      {activeTab === 'kinetic' && (
-        <div className="chart-single-detailed">
-          <div className="detailed-chart-box">
-            <div className="chart-card-header">
-              <div>
-                <h4 className="detailed-view-title">Kinetic Extraction Profile (0 – 180 min)</h4>
-                <p className="detailed-view-desc">
-                  Simulated dynamic yield trajectory showing rapid initial dissolution phase transitioning to equilibrium.
-                </p>
-              </div>
-              <span className="chart-tag-pill highlight">Peak: {highlightTime} min</span>
-            </div>
-            <div style={{ height: 350 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={yieldData} margin={{ top: 15, right: 30, left: 10, bottom: 15 }}>
-                  <defs>
-                    <linearGradient id="bigYieldGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2D6A4F" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#2D6A4F" stopOpacity={0.03} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="time"
-                    label={{ value: 'Extraction Time (min)', position: 'insideBottom', offset: -10, style: { fill: '#475569', fontSize: 12, fontWeight: 600 } }}
-                    tick={{ fontSize: 12, fill: '#64748B' }}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    label={{ value: 'Lignin Yield (%)', angle: -90, position: 'insideLeft', offset: 5, style: { fill: '#475569', fontSize: 12, fontWeight: 600 } }}
-                    tick={{ fontSize: 12, fill: '#64748B' }}
-                  />
-                  <Tooltip
-                    formatter={(val) => [`${val}%`, 'Simulated Yield']}
-                    labelFormatter={(label) => `Reaction Time: ${label} min`}
-                    contentStyle={{ borderRadius: 8, borderColor: '#52B788', boxShadow: '0 6px 16px rgba(0,0,0,0.08)' }}
-                  />
-                  {highlightTime && (
-                    <ReferenceLine
-                      x={Number(highlightTime)}
-                      stroke="#1B4332"
-                      strokeDasharray="5 5"
-                      strokeWidth={2}
-                      label={{ value: `Optimal Operating Peak: ${highlightTime} min`, position: 'top', fill: '#1B4332', fontSize: 12, fontWeight: 'bold' }}
-                    />
-                  )}
-                  <Area
-                    type="monotone"
-                    dataKey="yield"
-                    stroke="#2D6A4F"
-                    strokeWidth={3}
-                    fill="url(#bigYieldGrad)"
-                    dot={{ r: 4.5, fill: '#2D6A4F', stroke: '#fff', strokeWidth: 2 }}
-                    activeDot={{ r: 7, fill: '#1B4332', stroke: '#fff', strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Tab View 3: Dissolution Velocity ─────────────────────────────── */}
-      {activeTab === 'rate' && (
-        <div className="chart-single-detailed">
-          <div className="detailed-chart-box">
-            <div className="chart-card-header">
-              <div>
-                <h4 className="detailed-view-title">Dissolution Velocity (dYield / dt)</h4>
-                <p className="detailed-view-desc">
-                  Rate of lignin extraction (% yield increase per minute). High initial rate indicates active solvent diffusion into the biomass cell wall.
-                </p>
-              </div>
-              <span className="chart-tag-pill">Differential Kinetics</span>
-            </div>
-            <div style={{ height: 350 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={rateData} margin={{ top: 15, right: 30, left: 10, bottom: 15 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="time"
-                    label={{ value: 'Timeline Interval', position: 'insideBottom', offset: -10, style: { fill: '#475569', fontSize: 12, fontWeight: 600 } }}
-                    tick={{ fontSize: 12, fill: '#64748B' }}
-                  />
-                  <YAxis
-                    label={{ value: 'Extraction Rate (% / min)', angle: -90, position: 'insideLeft', offset: 5, style: { fill: '#475569', fontSize: 12, fontWeight: 600 } }}
-                    tick={{ fontSize: 12, fill: '#64748B' }}
-                  />
-                  <Tooltip
-                    formatter={(val) => [`${val} %/min`, 'Extraction Rate']}
-                    contentStyle={{ borderRadius: 8, borderColor: '#52B788' }}
-                  />
-                  <Bar dataKey="rate" fill="#2D6A4F" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Tab View 4: Biomass Composition ─────────────────────────────── */}
-      {activeTab === 'composition' && (
-        <div className="chart-single-detailed">
-          <div className="detailed-chart-box">
-            <div className="chart-card-header">
-              <div>
-                <h4 className="detailed-view-title">Feedstock Mass Balance & Structural Lignin</h4>
-                <p className="detailed-view-desc">
-                  Relative chemical composition of <strong>{formData.feedMaterial || 'Feedstock'}</strong> showing natural biopolymer distribution.
-                </p>
-              </div>
-              <span className="chart-tag-pill">Composition Analysis</span>
-            </div>
-            <div style={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={compositionData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={120}
-                    paddingAngle={4}
-                    dataKey="value"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}
-                  >
-                    {compositionData.map((entry, index) => (
-                      <Cell key={`det-cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val, name) => [`${val}%`, name]}
-                    contentStyle={{ borderRadius: 8, borderColor: '#52B788' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 13, paddingTop: 10 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Tab View 5: Process Radar ─────────────────────────────────────── */}
-      {activeTab === 'radar' && (
-        <div className="chart-single-detailed">
-          <div className="detailed-chart-box">
-            <div className="chart-card-header">
-              <div>
-                <h4 className="detailed-view-title">Multi-Parameter Operating Envelope Radar</h4>
-                <p className="detailed-view-desc">
-                  Holistic evaluation of reaction conditions normalized across thermal intensity, solvent chemistry, and kinetic yield response.
-                </p>
-              </div>
-              <span className="chart-tag-pill">Process Quality</span>
-            </div>
-            <div style={{ height: 360, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius={110} data={radarData}>
-                  <PolarGrid stroke="#CBD5E1" />
-                  <PolarAngleAxis dataKey="subject" tick={{ fontSize: 12, fill: '#334155', fontWeight: 600 }} />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10, fill: '#94A3B8' }} />
-                  <Radar
-                    name="Operating Index (%)"
-                    dataKey="score"
-                    stroke="#2D6A4F"
-                    fill="#52B788"
-                    fillOpacity={0.45}
-                  />
-                  <Tooltip
-                    formatter={(val) => [`${val}%`, 'Operational Efficiency']}
-                    contentStyle={{ borderRadius: 8, borderColor: '#52B788' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 13 }} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      )}
+      
     </div>
   );
 }

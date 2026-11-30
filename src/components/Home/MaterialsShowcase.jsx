@@ -2,10 +2,10 @@ import { Leaf, Droplet, Sparkles, TestTube2, FlaskConical, Dna } from 'lucide-re
 import './MaterialsShowcase.css';
 
 const BIOMASS = [
-  'Wheat Straw', 'Corn Stover', 'Rice Husk', 
-  'Sugarcane Bagasse', 'Switchgrass', 
-  'Pine Wood', 'Poplar Wood', 'Bamboo'
+  'Bamboo', 'Wheat Straw', 'Bagasse', 'Willow',
+  'Eucalyptus', 'Corn Cob', 'Miscanthus', 'Corn Stover'
 ];
+// and in the card header: <p>20 Lignocellulosic Sources</p>
 
 const HBA = ['Choline Chloride', 'Betaine', 'Proline', 'TBAC'];
 const HBD = ['Lactic Acid', 'Urea', 'Glycerol', 'Ethylene Glycol'];

@@ -1,38 +1,58 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { PreferencesProvider } from './context/PreferencesContext';
 import Layout from './components/Layout/Layout';
-import Home from './pages/Home';
-import Predict from './pages/Predict';
-import History from './pages/History';
-import Compare from './pages/Compare';
-import Reports from './pages/Reports';
-import About from './pages/About';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Profile from './pages/Profile';
+
+const Home = lazy(() => import('./pages/Home'));
+const Predict = lazy(() => import('./pages/Predict'));
+const History = lazy(() => import('./pages/History'));
+const Compare = lazy(() => import('./pages/Compare'));
+const Reports = lazy(() => import('./pages/Reports'));
+const About = lazy(() => import('./pages/About'));
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Profile = lazy(() => import('./pages/Profile'));
+
+function PageLoading() {
+  return (
+    <div
+      role="status"
+      style={{
+        minHeight: '50vh',
+        display: 'grid',
+        placeItems: 'center',
+        color: '#2C6045',
+      }}
+    >
+      Loading page…
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <AuthProvider>
       <PreferencesProvider>
         <BrowserRouter>
-          <Routes>
-            {/* Auth pages without Layout */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+          <Suspense fallback={<PageLoading />}>
+            <Routes>
+              {/* Auth pages without Layout */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
 
-            {/* Main pages with Layout */}
-            <Route element={<Layout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/predict" element={<Predict />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/compare" element={<Compare />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/profile" element={<Profile />} />
-            </Route>
-          </Routes>
+              {/* Main pages with Layout */}
+              <Route element={<Layout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/predict" element={<Predict />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/compare" element={<Compare />} />
+                <Route path="/reports" element={<Reports />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </PreferencesProvider>
     </AuthProvider>
