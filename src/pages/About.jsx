@@ -212,7 +212,7 @@ const ExplainableAISection = () => {
   return (
     <section className="sec-light py-20 shap-section">
       <div className="about-container">
-        <h2 className="section-title">Explainable AI USING SHAP</h2>
+        <h2 className="section-title">Explainable AI Using SHAP</h2>
         <p className="section-subtitle">
           SHAP is a method that shows how much each input pushed the model's prediction up or down.
           This tells us what the model relies on, not just what it predicts.
