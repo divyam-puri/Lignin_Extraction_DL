@@ -6,6 +6,7 @@ import {
   ArrowRight, ArrowDown, Activity, Layers, Zap, Database, Brain, Network, BarChart3, 
   Search, Lock, CheckCircle, Clock, ShieldCheck, Microscope, Cpu, FlaskConical, Target, Settings2, Sliders, TrendingUp, Sparkles, BrainCircuit, Terminal, Table, Grid, Filter, GitBranch, LineChart, Code, Boxes, GraduationCap, BookOpen, Atom, TestTubes, User, Share2, Workflow, Mail
 } from 'lucide-react';
+import { GithubLogo, LinkedinLogo } from '@phosphor-icons/react';
 import './About.css';
 
 // --- Helper: CountUp Animation ---
@@ -177,12 +178,16 @@ const researchTeam = [
     name: 'Daksh Sharma',
     role: 'Research Team Member',
     email: 'dsharma60_be24@thapar.edu',
+    github: 'https://github.com/GENKERFORT',
+    linkedin: 'https://www.linkedin.com/in/daksh-sharma-1513a5372/',
     image: '/team/daksh-sharma.png'
   },
   {
     name: 'Divyam Puri',
     role: 'Research Team Member',
     email: 'dpuri60_be24@thapar.edu',
+    github: 'https://github.com/divyam-puri',
+    linkedin: 'https://www.linkedin.com/in/divyampuri/',
     image: '/team/divyam-puri.png',
     position: 'center 15%'
   },
@@ -190,12 +195,16 @@ const researchTeam = [
     name: 'Krish Gupta',
     role: 'Research Team Member',
     email: 'kgupta60_be24@thapar.edu',
+    github: 'https://github.com/krishgupta-5/',
+    linkedin: 'https://www.linkedin.com/in/krishgupta5/',
     image: '/team/krish-gupta.png'
   },
   {
     name: 'Lavkush Vashistha',
     role: 'Research Team Member',
     email: 'lvashistha60_be24@thapar.edu',
+    github: 'https://github.com/lavkush2336',
+    linkedin: 'https://www.linkedin.com/in/lavkushvashistha/',
     image: '/team/lavkush-vashistha.jpg'
   }
 ];
@@ -667,6 +676,14 @@ export default function About() {
                    <a href={`mailto:${member.email}`} className="email-link">
                      <Mail size={14} /> {member.email}
                    </a>
+                   <div className="sc-social-links">
+                     <a href={member.github} target="_blank" rel="noopener noreferrer" className="sc-social-link" aria-label={`${member.name} on GitHub`} title="GitHub">
+                       <GithubLogo size={18} weight="fill" />
+                     </a>
+                     <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="sc-social-link" aria-label={`${member.name} on LinkedIn`} title="LinkedIn">
+                       <LinkedinLogo size={18} weight="fill" />
+                     </a>
+                   </div>
                  </motion.div>
                ))}
              </div>

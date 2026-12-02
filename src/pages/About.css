@@ -1856,3 +1856,28 @@
 
 /* Gap under "Faculty Mentors" (beats .about-wrapper h3 { margin: 0 }) */
 .about-wrapper .team-section-title { margin-bottom: 2.5rem; }
+/* Team member GitHub / LinkedIn links (open in a new tab) */
+.sc-social-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+.sc-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  color: var(--soft-emerald);
+  background: rgba(105, 201, 168, 0.05);
+  border: 1px solid rgba(105, 201, 168, 0.1);
+  transition: all 0.3s ease;
+}
+.sc-social-link:hover {
+  background: rgba(105, 201, 168, 0.1);
+  border-color: rgba(105, 201, 168, 0.3);
+  color: #fff;
+  transform: translateY(-1px);
+}
