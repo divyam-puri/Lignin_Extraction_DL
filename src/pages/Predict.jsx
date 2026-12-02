@@ -720,6 +720,7 @@ export default function Predict() {
   return (
     <div className="light-page-wrapper">
       <div className="predict-page" ref={resultsRef}>
+      <h1 className="sr-only">Lignin Removal Predictor for Deep Eutectic Solvent Pretreatment</h1>
       {/* Guest Mode Notice Banner (if not logged in) */}
       {!isAuthenticated && (
         <div className="login-required-banner">

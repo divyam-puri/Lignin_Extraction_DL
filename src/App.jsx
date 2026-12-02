@@ -5,6 +5,7 @@ import { PreferencesProvider } from './context/PreferencesContext';
 import { NotifyProvider } from './context/NotifyContext';
 import Layout from './components/Layout/Layout';
 import RequireAuth from './components/Auth/RequireAuth';
+import RouteMeta from './seo/RouteMeta';
 
 const Home = lazy(() => import('./pages/Home'));
 const Predict = lazy(() => import('./pages/Predict'));
@@ -38,6 +39,7 @@ export default function App() {
       <PreferencesProvider>
         <NotifyProvider>
         <BrowserRouter>
+          <RouteMeta />
           <Suspense fallback={<PageLoading />}>
             <Routes>
               {/* Auth pages without Layout */}

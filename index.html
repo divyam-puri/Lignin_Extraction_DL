@@ -2,16 +2,66 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AI-Powered Lignin Extraction Predictor - Predict lignin yield and recommended extraction time using deep learning." />
-    <title>AI-Powered Lignin Extraction Predictor</title>
+    <title>Lignin Portal – AI Lignin Removal Predictor for Deep Eutectic Solvents</title>
+    <meta name="description" content="Predict lignin removal from biomass with deep eutectic solvents (DES) using explainable deep learning. NODE model, blind-test R² 0.87, SHAP insights. Free to try." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://lignin-portal.krishgupta.dev/" />
+    <meta name="theme-color" content="#050E09" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Social link previews (WhatsApp, LinkedIn, X, Slack…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lignin Portal" />
+    <meta property="og:title" content="Lignin Portal – AI Lignin Removal Predictor for Deep Eutectic Solvents" />
+    <meta property="og:description" content="Predict lignin removal from biomass with deep eutectic solvents (DES) using explainable deep learning. NODE model, blind-test R² 0.87, SHAP insights. Free to try." />
+    <meta property="og:url" content="https://lignin-portal.krishgupta.dev/" />
+    <meta property="og:image" content="https://lignin-portal.krishgupta.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lignin Portal – predicting lignin removal with explainable deep learning" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lignin Portal – AI Lignin Removal Predictor for Deep Eutectic Solvents" />
+    <meta name="twitter:description" content="Predict lignin removal from biomass with deep eutectic solvents (DES) using explainable deep learning. NODE model, blind-test R² 0.87, SHAP insights. Free to try." />
+    <meta name="twitter:image" content="https://lignin-portal.krishgupta.dev/og-image.png" />
+
+    <!-- Structured data: tells Google what this site is -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://lignin-portal.krishgupta.dev/#website",
+            "url": "https://lignin-portal.krishgupta.dev/",
+            "name": "Lignin Portal",
+            "alternateName": "AI-Powered Lignin Extraction Predictor"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Lignin Portal – Lignin Removal Predictor",
+            "url": "https://lignin-portal.krishgupta.dev/predict",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "Any (web browser)",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "description": "Explainable deep learning (NODE, DNN, TabNet) that predicts lignin removal from lignocellulosic biomass pretreated with deep eutectic solvents, with SHAP feature explanations.",
+            "keywords": "lignin removal prediction, lignin yield, deep eutectic solvent, DES pretreatment, biomass delignification, NODE, SHAP, machine learning"
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Lignin Portal – AI Lignin Removal Predictor</h1>
+      <p>Predict lignin removal from biomass with deep eutectic solvents (DES) using explainable deep learning. Please enable JavaScript to use the predictor.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

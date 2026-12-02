@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /history
+Disallow: /compare
+Disallow: /reports
+Disallow: /profile
+
+Sitemap: https://lignin-portal.krishgupta.dev/sitemap.xml
