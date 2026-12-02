@@ -1,9 +1,13 @@
 /**
  * API Service Layer — connects React frontend to FastAPI backend.
- * Base URL: http://localhost:8000/api
+ * Base URL: VITE_API_URL + /api. Without VITE_API_URL, development uses the local
+ * backend and production uses the site's own origin (Nginx proxies /api), so a
+ * production build can never call localhost.
  */
 
-const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const rawApiUrl =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000' : window.location.origin);
 const API_BASE = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 // --- Token Management ---
