@@ -23,13 +23,13 @@ function seoPages() {
       const today = new Date().toISOString().slice(0, 10)
 
       for (const [route, meta] of Object.entries(PUBLIC_ROUTES)) {
-        if (route === '/') continue
         const url = SITE_URL + route
         const title = escapeHtml(meta.title)
         const desc = escapeHtml(meta.description)
         const html = baseHtml
           .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
           .replace(/(<meta name="description" content=")[^"]*/, `$1${desc}`)
+          .replace(/(<meta name="keywords" content=")[^"]*/, `$1${escapeHtml(meta.keywords)}`)
           .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
           .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
           .replace(/(<meta property="og:description" content=")[^"]*/, `$1${desc}`)

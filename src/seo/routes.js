@@ -6,21 +6,56 @@ export const SITE_URL = 'https://lignin-portal.krishgupta.dev';
 export const SITE_NAME = 'Lignin Portal';
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
+// Shared search terms. Google ignores the keywords meta tag for ranking (titles,
+// descriptions and page text are what count), but Bing and other engines may read it.
+const CORE_KEYWORDS = [
+  'lignin predictor',
+  'lignin prediction',
+  'lignin prediction portal',
+  'lignin yield predictor',
+  'lignin yield prediction',
+  'lignin removal prediction',
+  'lignin extraction predictor',
+  'delignification prediction',
+  'deep eutectic solvent',
+  'DES pretreatment',
+  'biomass pretreatment',
+  'lignocellulosic biomass',
+  'machine learning lignin',
+  'deep learning lignin',
+];
+
 export const PUBLIC_ROUTES = {
   '/': {
-    title: 'Lignin Portal – AI Lignin Removal Predictor for Deep Eutectic Solvents',
+    title: 'Lignin Predictor – AI Lignin Removal & Yield Prediction | Lignin Portal',
     description:
-      'Predict lignin removal from biomass with deep eutectic solvents (DES) using explainable deep learning. NODE model, blind-test R² 0.87, SHAP insights. Free to try.',
+      'Lignin Portal is a free AI lignin predictor: predict lignin removal and yield from biomass pretreated with deep eutectic solvents (DES). NODE model, R² 0.87, SHAP insights.',
+    keywords: [...CORE_KEYWORDS, 'NODE model', 'SHAP explainability'].join(', '),
   },
   '/predict': {
-    title: 'Lignin Yield Predictor – Run a DES Pretreatment Prediction | Lignin Portal',
+    title: 'Lignin Yield Predictor – Free Online Lignin Prediction Tool | Lignin Portal',
     description:
-      'Choose a biomass feedstock and deep eutectic solvent, set temperature, time and solid-liquid ratio, and get an instant AI prediction of lignin removal with a yield curve.',
+      'Free online lignin prediction tool. Choose a biomass feedstock and deep eutectic solvent, set temperature, time and solid-liquid ratio, and get an instant AI prediction of lignin removal.',
+    keywords: [
+      ...CORE_KEYWORDS,
+      'lignin calculator',
+      'DES lignin removal',
+      'choline chloride',
+      'rice straw',
+      'bamboo',
+    ].join(', '),
   },
   '/about': {
-    title: 'About the Research – Explainable Deep Learning for Lignin Removal | Lignin Portal',
+    title: 'About the Lignin Prediction Model – Explainable Deep Learning | Lignin Portal',
     description:
-      'How the Lignin Portal models (NODE, DNN, TabNet) were trained on published DES pretreatment data, how SHAP explains predictions, and the team behind the project.',
+      'How the Lignin Portal lignin prediction models (NODE, DNN, TabNet) were trained on published DES pretreatment data, how SHAP explains each prediction, and the team behind it.',
+    keywords: [
+      ...CORE_KEYWORDS,
+      'lignin prediction model',
+      'NODE neural oblivious decision ensembles',
+      'TabNet',
+      'SHAP explainability',
+    ].join(', '),
   },
 };
 
@@ -43,6 +78,7 @@ export function getRouteMeta(pathname) {
   return {
     title: priv?.title ?? `Page Not Found | ${SITE_NAME}`,
     description: PUBLIC_ROUTES['/'].description,
+    keywords: PUBLIC_ROUTES['/'].keywords,
     path,
     index: false,
   };

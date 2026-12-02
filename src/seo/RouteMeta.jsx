@@ -32,6 +32,7 @@ export default function RouteMeta() {
 
     document.title = meta.title;
     setMeta('name', 'description', meta.description);
+    setMeta('name', 'keywords', meta.keywords);
     setMeta('name', 'robots', meta.index ? 'index, follow' : 'noindex, nofollow');
     setMeta('property', 'og:title', meta.title);
     setMeta('property', 'og:description', meta.description);
