@@ -371,30 +371,7 @@ python lignin_hf.py
 
 `dnn_accelerated.ipynb` currently begins with Python source text instead of Jupyter notebook JSON, so it may need to be renamed to `.py` or converted to a valid notebook before opening with Jupyter.
 
-## Future Improvements
-
-- Add a pinned training dependency file and document the exact MongoDB collection setup.
-- Move training-script database connection settings to environment variables.
-- Record a single, checkpoint-specific source for the metrics shown in the app, diagrams, and saved result plots.
-- Add portal screenshots and data/model citations.
-- Add automated build checks and a license after the maintainer chooses the project terms.
-
-## Contributing
-
-There is no `CONTRIBUTING.md` in the repository yet. For a change, open an issue or pull request with a short description of the affected area, the reason for the change, and any relevant verification details. Keep credentials and private dataset access details out of commits.
-
-## License
-
-No license file is present in the repository. Reuse and redistribution terms are therefore not specified; confirm the intended license with the project owner before reusing the code or data.
 
 ## Contact
 
 The portal's About page contains the current research-team and faculty contact links: [About page source](portal/src/pages/About.jsx). The repository is configured with the GitHub remote [divyam-puri/Lignin_Extraction_DL](https://github.com/divyam-puri/Lignin_Extraction_DL).
-
-## Questions for You
-
-- Which NODE v14 result should be treated as canonical: the saved figure's R² = 0.8951 / MAE = 0.0443, or the portal's R² = 0.8726 / MAE = 0.0504? Are they from different checkpoints or validation splits?
-- Should content, citations, or photos from the two linked Google Docs be added? This workspace could not read them because Google Drive access is disabled by the administrator; an exported copy or enabled access would let me incorporate them.
-- What license should be added to the repository?
-- The About page lists Lavish Arora in its roster, but no matching portrait file is present. Should a photo be added?
-- Is `dnn_accelerated.ipynb` intended to be a Python script or a Jupyter notebook?
