@@ -199,36 +199,6 @@ The backend requirements file does not pin the scientific Python packages. The t
 
 The image values are annotations in a saved plot, not a result reproduced during this README update. The plotted axes and training code use a fractional target scale while the serving API converts yield to percent. The image metrics also differ from the portal's About-page copy and inference-service mapping, which show NODE R² = 0.8726 and MAE = 0.0504. The architecture graphic and inference-service constants also show different DNN and TabNet scores. Confirm the checkpoint, split, and units before presenting one number as the project's definitive score.
 
-### Team photos
-
-The following portraits are already in `portal/public/team/` and are referenced by the portal's About page.
-
-| Daksh Sharma | Divyam Puri | Krish Gupta | Lavkush Vashistha |
-|:---:|:---:|:---:|:---:|
-| ![Daksh Sharma](portal/public/team/daksh-sharma.png) | ![Divyam Puri](portal/public/team/divyam-puri.png) | ![Krish Gupta](portal/public/team/krish-gupta.png) | ![Lavkush Vashistha](portal/public/team/lavkush-vashistha.jpg) |
-
-### Screenshots to add
-
-The repository has no captured portal screenshots. After starting the app, capture these browser views and save them under `portal/docs/screenshots/`:
-
-1. Home page: `home.png`
-2. Prediction inputs: `prediction-form.png`
-3. Prediction result and yield-time chart: `prediction-result.png`
-4. Multi-model comparison: `model-comparison.png`
-5. Saved history or report export: `history-report.png`
-
-Use the browser's screenshot feature or the operating system's snipping tool, then add the files at the paths below. The following image links are placeholders until those files exist:
-
-![Home page screenshot](portal/docs/screenshots/home.png)
-
-![Prediction form screenshot](portal/docs/screenshots/prediction-form.png)
-
-![Prediction result and yield-time chart screenshot](portal/docs/screenshots/prediction-result.png)
-
-![Multi-model comparison screenshot](portal/docs/screenshots/model-comparison.png)
-
-![Saved history and report screenshot](portal/docs/screenshots/history-report.png)
-
 ## Installation and Setup
 
 ### Prerequisites
