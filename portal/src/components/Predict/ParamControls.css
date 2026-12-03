@@ -1,0 +1,241 @@
+/* ===== Experimental parameter controls ===== */
+.pc-field {
+  margin-bottom: 18px;
+}
+
+.pc-field:last-child {
+  margin-bottom: 0;
+}
+
+.pc-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pc-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #13201A;
+}
+
+.pc-compact .pc-label {
+  font-size: 0.8rem;
+}
+
+.pc-range {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stepper row */
+.pc-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.pc-step {
+  flex-shrink: 0;
+  width: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #D8E3DD;
+  border-radius: 8px;
+  background: #F7F8F5;
+  color: #2D6A4F;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pc-step:hover:not(:disabled) {
+  background: #E3F2EA;
+  border-color: #95D5B2;
+}
+
+.pc-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pc-compact .pc-step {
+  width: 28px;
+}
+
+.pc-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.pc-input {
+  width: 100%;
+  padding: 9px 44px 9px 12px;
+  border: 1px solid #D8E3DD;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #13201A;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.pc-compact .pc-input {
+  padding: 8px 34px 8px 10px;
+  font-size: 0.88rem;
+}
+
+.pc-input::-webkit-outer-spin-button,
+.pc-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pc-input:focus {
+  outline: none;
+  border-color: #2D6A4F;
+  box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14);
+}
+
+.pc-invalid .pc-input {
+  border-color: #E5838C;
+  background: #FFF8F8;
+}
+
+.pc-unit {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  color: #64748B;
+  pointer-events: none;
+}
+
+.pc-prefix {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.pc-input-prefixed {
+  padding-left: 50px;
+}
+
+/* Slider */
+.pc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 12px 0 2px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #2D6A4F 0%, #52B788 var(--pc-fill, 0%), #E2E8E4 var(--pc-fill, 0%), #E2E8E4 100%);
+  cursor: pointer;
+}
+
+.pc-slider:focus-visible {
+  outline: 2px solid #2D6A4F;
+  outline-offset: 4px;
+}
+
+.pc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #2D6A4F;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s;
+}
+
+.pc-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.pc-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #2D6A4F;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Quick-pick values */
+.pc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pc-preset {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #D8E3DD;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pc-preset:hover {
+  border-color: #95D5B2;
+  background: #F1F9F4;
+}
+
+.pc-preset.active {
+  background: #2D6A4F;
+  border-color: #2D6A4F;
+  color: #FFFFFF;
+}
+
+/* Time range */
+.pc-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-time-sep {
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+/* Messages */
+.pc-msg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #64748B;
+}
+
+.pc-msg-error {
+  color: #B02A37;
+}
