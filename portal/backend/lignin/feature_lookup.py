@@ -11,6 +11,7 @@ import os
 import logging
 import numpy as np
 import pandas as pd
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,23 @@ MONGODB_URI = (
     or os.getenv("MONGODB_URI")
     or "mongodb://localhost:27017"
 )
+
 DB_NAME = os.getenv("DATABASE_NAME", "lignin_predictor")
+
+
+def _validate_mongodb_target(uri: str, db_name: str) -> None:
+    if os.getenv("LIGNIN_TEST_MODE") == "1":
+        parsed = urlparse(uri)
+
+        if parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise RuntimeError(
+                "Test mode blocked a non-local feature lookup connection."
+            )
+
+        if db_name != "lignin_predictor_test":
+            raise RuntimeError(
+                "Feature lookup requires the test database in test mode."
+            )
 
 # ── Dynamic In-Memory Stores (Loaded from MongoDB) ───────────────────────────
 PLANT_DATA: dict[str, dict] = {}
@@ -190,6 +207,7 @@ def fetch_features_from_mongo(uri: str = MONGODB_URI) -> bool:
         # pyrefly: ignore [missing-import]
         from pymongo import MongoClient
 
+        _validate_mongodb_target(uri, DB_NAME)
         client = MongoClient(uri, serverSelectionTimeoutMS=5000, connectTimeoutMS=5000)
         db = client[DB_NAME]
         existing_cols = db.list_collection_names()

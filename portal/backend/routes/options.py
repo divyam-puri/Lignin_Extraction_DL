@@ -1,6 +1,7 @@
 import os
 import logging
 import asyncio
+from urllib.parse import urlparse
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/api", tags=["Options"])
@@ -134,8 +135,20 @@ def _fetch_options_sync() -> dict:
         # pyrefly: ignore [missing-import]
         from pymongo import MongoClient
 
+        if os.getenv("LIGNIN_TEST_MODE") == "1":
+            parsed = urlparse(RESEARCH_MONGODB_URI)
+
+            if parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+                raise RuntimeError("Test mode blocked non-local research MongoDB.")
+
+            db_name = os.getenv("RESEARCH_DATABASE_NAME")
+
+            if db_name != "lignin_predictor_test":
+                raise RuntimeError("Invalid research test database.")
+        else:
+            db_name = "Lignin"
         client = MongoClient(RESEARCH_MONGODB_URI, serverSelectionTimeoutMS=3000, connectTimeoutMS=3000, tlsCAFile=certifi.where())
-        db = client["Lignin"]
+        db = client[db_name]
 
         # ── 1. Compounds (HBA & HBD) ────────────────────────────────────
         hba_list = []

@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import CORS_ORIGINS
 from database import connect_db, disconnect_db
+from monitoring.telemetry_middleware import TelemetryMiddleware
 from routes import auth, predictions, history, compare, reports, options
 
 # Configure logging
@@ -47,6 +48,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# PRECURSOR AI telemetry (disabled by default)
+app.add_middleware(TelemetryMiddleware)
 
 # Register routers
 app.include_router(auth.router)

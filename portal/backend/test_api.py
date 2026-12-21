@@ -14,26 +14,25 @@ import pytest_asyncio
 # pyrefly: ignore [missing-import]
 from httpx import AsyncClient, ASGITransport
 from main import app
-from database import connect_db, disconnect_db, get_db
+from database import get_db, ensure_db
 
 
 # ========== Fixtures ==========
 
-@pytest_asyncio.fixture(autouse=True)
+@pytest_asyncio.fixture(autouse=True, loop_scope="session")
 async def clean_database():
-    """Connect to DB and clean test artifacts before and after each test."""
-    try:
-        await connect_db()
-        db = get_db()
-        await db.users.delete_many({"email": {"$regex": r"@example\.com$"}})
-    except Exception:
-        pass
+    """Connect to the isolated test DB and clean test artifacts."""
+    db = await ensure_db()
+
+    await db.users.delete_many({
+        "email": {"$regex": r"@example\.com$"}
+    })
+
     yield
-    try:
-        db = get_db()
-        await db.users.delete_many({"email": {"$regex": r"@example\.com$"}})
-    except Exception:
-        pass
+
+    await db.users.delete_many({
+        "email": {"$regex": r"@example\.com$"}
+    })
 
 
 
@@ -53,7 +52,7 @@ async def auth_client(client):
     await client.post("/api/auth/signup", json={
         "name": "Test User",
         "email": "test@example.com",
-        "password": "testpassword123",
+        "password": "Testpass123!",
     })
     db = get_db()
     user = await db.users.find_one({"email": "test@example.com"})
@@ -192,7 +191,7 @@ class TestAuth:
         res = await client.post("/api/auth/signup", json={
             "name": "Alice",
             "email": "alice@example.com",
-            "password": "password123",
+            "password": "Testpass123!",
         })
         assert res.status_code == 201
         data = res.json()
@@ -205,7 +204,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Alice",
             "email": "alice@example.com",
-            "password": "password123",
+            "password": "Testpass123!",
         })
         db = get_db()
         user = await db.users.find_one({"email": "alice@example.com"})
@@ -225,7 +224,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Alice",
             "email": "alice@example.com",
-            "password": "password123",
+            "password": "Testpass123!",
         })
         res = await client.post("/api/auth/verify-otp", json={
             "email": "alice@example.com",
@@ -239,7 +238,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Alice",
             "email": "alice@example.com",
-            "password": "password123",
+            "password": "Testpass123!",
         })
         # Wait or mock cooldown
         db = get_db()
@@ -254,7 +253,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Bob",
             "email": "bob@example.com",
-            "password": "password123",
+            "password": "Testpass123!",
         })
         # Verify first user
         db = get_db()
@@ -263,7 +262,7 @@ class TestAuth:
         res = await client.post("/api/auth/signup", json={
             "name": "Bob2",
             "email": "bob@example.com",
-            "password": "otherpassword",
+            "password": "Otherpass123!",
         })
         assert res.status_code == 400
         assert "already registered" in res.json()["detail"]
@@ -274,7 +273,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Carol",
             "email": "carol@example.com",
-            "password": "mypassword",
+            "password": "Testpass123!",
         })
         # Verify
         db = get_db()
@@ -283,7 +282,7 @@ class TestAuth:
         # Login
         res = await client.post("/api/auth/login", json={
             "email": "carol@example.com",
-            "password": "mypassword",
+            "password": "Testpass123!",
         })
         assert res.status_code == 200
         data = res.json()
@@ -295,11 +294,11 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Dave",
             "email": "dave@example.com",
-            "password": "mypassword",
+            "password": "Testpass123!",
         })
         res = await client.post("/api/auth/login", json={
             "email": "dave@example.com",
-            "password": "mypassword",
+            "password": "Testpass123!",
         })
         assert res.status_code == 403
 
@@ -308,7 +307,7 @@ class TestAuth:
         await client.post("/api/auth/signup", json={
             "name": "Dave",
             "email": "dave@example.com",
-            "password": "correct_password",
+            "password": "Correct_Pass123!",
         })
         db = get_db()
         await db.users.update_one({"email": "dave@example.com"}, {"$set": {"is_verified": True}})

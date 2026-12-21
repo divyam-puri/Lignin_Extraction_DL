@@ -2,6 +2,8 @@
 Centralized MongoDB database connection layer using Motor (async MongoDB driver).
 All data is stored directly in MongoDB Atlas.
 """
+import os
+from urllib.parse import urlparse
 import logging
 import certifi
 # pyrefly: ignore [missing-import]
@@ -18,6 +20,18 @@ db = None
 async def connect_db():
     """Connect directly to MongoDB and initialize collections/indexes."""
     global client, db
+    if os.getenv("LIGNIN_TEST_MODE") == "1":
+        parsed = urlparse(MONGODB_URL)
+
+        if parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise RuntimeError(
+                "Test mode blocked a non-local MongoDB connection."
+            )
+
+        if DATABASE_NAME != "lignin_predictor_test":
+            raise RuntimeError(
+                "Test mode requires the lignin_predictor_test database."
+            )
     try:
         kwargs = {"serverSelectionTimeoutMS": 10000}
         if "+srv" in MONGODB_URL:

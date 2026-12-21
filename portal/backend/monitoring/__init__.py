@@ -1,0 +1,1 @@
+"""Monitoring helpers (PRECURSOR AI telemetry)."""
